@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="BeansEndpointTabSettings">
+    <option name="showFiles" value="false" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="7683e778-fe53-4c74-8425-b303ea8f61fc" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/videoMicroservice/src/main/resources/db/migration/V1__initial_schema.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/encoderMicroservice/src/main/java/com/encoderMicroservice/encoderMicroservice/config/KafkaConfig.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/encoderMicroservice/src/main/java/com/encoderMicroservice/encoderMicroservice/services/EncoderService.java" beforeDir="false" afterPath="$PROJECT_DIR$/encoderMicroservice/src/main/java/com/encoderMicroservice/encoderMicroservice/services/EncoderService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/encoderMicroservice/src/main/java/com/encoderMicroservice/encoderMicroservice/services/KafkaService.java" beforeDir="false" afterPath="$PROJECT_DIR$/encoderMicroservice/src/main/java/com/encoderMicroservice/encoderMicroservice/services/KafkaService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/encoderMicroservice/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/encoderMicroservice/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/eureka-service/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/eureka-service/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gatewayMicroservice/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/gatewayMicroservice/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/recommendationService/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/recommendationService/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/splitterMicroservice/src/main/java/com/splitterMicroservice/splitterMicroservice/config/KafkaConfig.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/splitterMicroservice/src/main/java/com/splitterMicroservice/splitterMicroservice/services/KafkaService.java" beforeDir="false" afterPath="$PROJECT_DIR$/splitterMicroservice/src/main/java/com/splitterMicroservice/splitterMicroservice/services/KafkaService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/splitterMicroservice/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/splitterMicroservice/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/uploadMicroservice/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/uploadMicroservice/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/userMicroservice/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/userMicroservice/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/videoMicroservice/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/config/KafkaConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/config/KafkaConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/entities/Tag.java" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/entities/Tag.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/entities/Video.java" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/entities/Video.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/entities/VideoResolution.java" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/entities/VideoResolution.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/videoMicroservice/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/watchService/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/watchService/src/main/resources/application.properties" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Interface" />
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="HighlightingSettingsPerFile">
+    <setting file="file://$PROJECT_DIR$/splitterMicroservice/src/main/java/com/splitterMicroservice/splitterMicroservice/SplitterMicroserviceApplication.java" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/splitterMicroservice/src/main/java/com/splitterMicroservice/splitterMicroservice/services/KafkaService.java" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/splitterMicroservice/src/main/java/com/splitterMicroservice/splitterMicroservice/services/SplitterService.java" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/VideoService.java" root0="FORCE_HIGHLIGHTING" />
+  </component>
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="mavenHomeTypeForPersistence" value="WRAPPER" />
+      </MavenGeneralSettings>
+    </option>
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="CurrentFile" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 3
+}</component>
+  <component name="ProjectId" id="2kgXRiXLXdfZmT85kbBS8DyOTAr" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;Application.EncoderMicroserviceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Application.EncoderServiceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Application.EurekaServiceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Application.GatewayMicroserviceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Application.GatewayServiceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Application.RecommendationServiceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Application.SplitterMicroserviceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Application.SplitterServiceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Application.UploadMicroserviceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Application.UploadServiceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Application.UserServiceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Application.VideoMicroserviceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Application.VideoServiceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Application.WatchServiceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Application.com.newtube.eureka_service.EurekaServiceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Application.com.newtube.eurekaservice.EurekaServiceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.docker-compose.yml: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Maven.newtube-server [clean,install,-U].executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Notification.DisplayName-DoNotAsk-WindowsDefender&quot;: &quot;Microsoft Defender configuration&quot;,
+    &quot;Notification.DoNotAsk-WindowsDefender&quot;: &quot;true&quot;,
+    &quot;RequestMappingsPanelOrder0&quot;: &quot;0&quot;,
+    &quot;RequestMappingsPanelOrder1&quot;: &quot;1&quot;,
+    &quot;RequestMappingsPanelWidth0&quot;: &quot;75&quot;,
+    &quot;RequestMappingsPanelWidth1&quot;: &quot;75&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;Spring Boot.EncoderMicroserviceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.GatewayMicroserviceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.SplitterMicroserviceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.UploadMicroserviceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.UserServiceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.VideoMicroserviceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;com.codeium.enabled&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;D:/java/newtube-server-master/watchService&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Project&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
+    &quot;run.configurations.included.in.services&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;MavenSettings&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  }
+}</component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="D:\java\newtube-server-master\watchService" />
+      <recent name="D:\java\newtube-server-master\videoMicroservice" />
+      <recent name="D:\java\newtube-server-master\userMicroservice" />
+      <recent name="D:\java\newtube-server-master\uploadMicroservice" />
+      <recent name="D:\java\newtube-server-master\splitterMicroservice" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="D:\java\newtube-server-master\eureka-service\src\main\java" />
+    </key>
+    <key name="MoveClassesOrPackagesDialog.RECENTS_KEY">
+      <recent name="com.videoMicroservice.videoMicroservice" />
+    </key>
+  </component>
+  <component name="RunAnythingCache">
+    <option name="myCommands">
+      <command value="mvn clean install -U " />
+    </option>
+  </component>
+  <component name="RunManager" selected="Application.EncoderServiceApplication">
+    <configuration default="true" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+      <option name="SHORTEN_COMMAND_LINE" value="ARGS_FILE" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="EncoderServiceApplication" type="Application" factoryName="Application">
+      <option name="ALTERNATIVE_JRE_PATH" value="18" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
+      <option name="MAIN_CLASS_NAME" value="com.encoderMicroservice.encoderMicroservice.EncoderMicroserviceApplication" />
+      <module name="encoderMicroservice" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="EurekaServiceApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="ALTERNATIVE_JRE_PATH" value="18" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
+      <option name="MAIN_CLASS_NAME" value="com.newtube.eurekaservice.EurekaServiceApplication" />
+      <module name="eurekaMicroservice" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.eureka_service.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="GatewayServiceApplication" type="Application" factoryName="Application">
+      <option name="ALTERNATIVE_JRE_PATH" value="18" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
+      <option name="MAIN_CLASS_NAME" value="gatewayMicroservice.gatewayMicroservice.GatewayMicroserviceApplication" />
+      <module name="gatewayMicroservice" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="SplitterServiceApplication" type="Application" factoryName="Application">
+      <option name="ALTERNATIVE_JRE_PATH" value="18" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
+      <option name="MAIN_CLASS_NAME" value="com.splitterMicroservice.splitterMicroservice.SplitterMicroserviceApplication" />
+      <module name="splitterMicroservice" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="UploadServiceApplication" type="Application" factoryName="Application">
+      <option name="ALTERNATIVE_JRE_PATH" value="18" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
+      <option name="MAIN_CLASS_NAME" value="com.uploadMicroservice.uploadMicroservice.UploadMicroserviceApplication" />
+      <module name="uploadMicroservice" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="UserServiceApplication" type="Application" factoryName="Application">
+      <option name="ALTERNATIVE_JRE_PATH" value="18" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
+      <option name="MAIN_CLASS_NAME" value="com.userMicroservice.userMicroservice.UserServiceApplication" />
+      <module name="newtube" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="VideoServiceApplication" type="Application" factoryName="Application">
+      <option name="ALTERNATIVE_JRE_PATH" value="18" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
+      <option name="MAIN_CLASS_NAME" value="com.videoMicroservice.videoMicroservice.VideoMicroserviceApplication" />
+      <module name="videoMicroservice" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration default="true" type="docker-deploy" factoryName="docker-compose.yml" temporary="true">
+      <deployment type="docker-compose.yml">
+        <settings />
+      </deployment>
+      <method v="2" />
+    </configuration>
+    <configuration name="docker-compose.yml: Compose Deployment" type="docker-deploy" factoryName="docker-compose.yml" temporary="true" server-name="Docker">
+      <deployment type="docker-compose.yml">
+        <settings>
+          <option name="sourceFilePath" value="docker-compose.yml" />
+        </settings>
+      </deployment>
+      <method v="2" />
+    </configuration>
+    <list>
+      <item itemvalue="Application.GatewayServiceApplication" />
+      <item itemvalue="Application.UserServiceApplication" />
+      <item itemvalue="Application.UploadServiceApplication" />
+      <item itemvalue="Application.VideoServiceApplication" />
+      <item itemvalue="Application.EncoderServiceApplication" />
+      <item itemvalue="Application.SplitterServiceApplication" />
+      <item itemvalue="Application.EurekaServiceApplication" />
+      <item itemvalue="Docker.docker-compose.yml: Compose Deployment" />
+    </list>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Docker.docker-compose.yml: Compose Deployment" />
+        <item itemvalue="Application.EurekaServiceApplication" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="7683e778-fe53-4c74-8425-b303ea8f61fc" name="Changes" comment="" />
+      <created>1723706188318</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1723706188318</updated>
+      <workItem from="1723706189408" duration="497000" />
+      <workItem from="1723706755976" duration="1017000" />
+      <workItem from="1724177248966" duration="6856000" />
+      <workItem from="1724343754474" duration="1309000" />
+      <workItem from="1724345654095" duration="5700000" />
+      <workItem from="1724391766959" duration="20693000" />
+      <workItem from="1724485036758" duration="3221000" />
+      <workItem from="1724516494145" duration="2398000" />
+      <workItem from="1724558125773" duration="43148000" />
+      <workItem from="1724679091227" duration="72000" />
+      <workItem from="1724679170815" duration="63789000" />
+      <workItem from="1724948036572" duration="15734000" />
+      <workItem from="1725002264073" duration="15700000" />
+      <workItem from="1725105960171" duration="14958000" />
+      <workItem from="1725169939739" duration="87249000" />
+      <workItem from="1725624896159" duration="7942000" />
+      <workItem from="1748016401278" duration="23000" />
+      <workItem from="1754935730420" duration="68000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="UnknownFeatures">
+    <option featureType="dependencySupport" implementationName="java:org.springframework:spring-core" />
+    <option featureType="dependencySupport" implementationName="java:org.apache.kafka:kafka_2.13" />
+    <option featureType="dependencySupport" implementationName="java:jakarta.persistence:jakarta.persistence-api" />
+    <option featureType="dependencySupport" implementationName="java:io.projectreactor:reactor-core" />
+    <option featureType="dependencySupport" implementationName="java:org.springframework.data:spring-data-commons" />
+    <option featureType="dependencySupport" implementationName="maven-packaging:war" />
+    <option featureType="dependencySupport" implementationName="java:org.springframework:spring-messaging" />
+    <option featureType="dependencySupport" implementationName="java:org.springframework.boot:spring-boot" />
+    <option featureType="dependencySupport" implementationName="java:org.springframework:spring-webmvc" />
+    <option featureType="dependencySupport" implementationName="java:org.projectlombok:lombok" />
+  </component>
+  <component name="com.intellij.coverage.CoverageDataManagerImpl">
+    <SUITE FILE_PATH="coverage/newtube_server_master$UploadMicroserviceApplication.ic" NAME="UploadMicroserviceApplication Coverage Results" MODIFIED="1760251668788" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>com.uploadMicroservice.uploadMicroservice.*</FILTER>
+    </SUITE>
+  </component>
+</project>

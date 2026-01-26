@@ -9,6 +9,7 @@ import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.clients.producer.RecordMetadata;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.MediaType;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -27,14 +28,19 @@ import java.util.concurrent.Future;
 
 @Service
 public class EncoderService {
-    private final KafkaProducer<String, String> kafkaProducer;
+    private final KafkaTemplate<String, String> kafkaTemplate;
     private final ObjectMapper objectMapper;
     private final S3Client s3Client;
     private final VideoClient videoClient;
 
-    public EncoderService(ObjectMapper objectMapper, KafkaProducer<String, String> kafkaProducer, S3Client s3Client, VideoClient videoClient) {
+    public EncoderService(
+            ObjectMapper objectMapper,
+            KafkaTemplate<String, String> kafkaTemplate,
+            S3Client s3Client,
+            VideoClient videoClient
+    ) {
         this.objectMapper = objectMapper;
-        this.kafkaProducer = kafkaProducer;
+        this.kafkaTemplate = kafkaTemplate;
         this.s3Client = s3Client;
         this.videoClient = videoClient;
     }
@@ -222,7 +228,7 @@ public class EncoderService {
     }
 
     public void pushToKafka(String s3Key, Long videoId, int resolution) {
-        String topicName = "video-split";
+        String topicName = "video-split-topic";
         String bucketName = "newtube-videos";
 
         try {
@@ -238,20 +244,16 @@ public class EncoderService {
             // Convert to JSON
             String json = objectMapper.writeValueAsString(splitRequest);
 
-            // Send to Kafka
-            ProducerRecord<String, String> record = new ProducerRecord<>(
-                    topicName,
-                    String.valueOf(videoId),
-                    json
-            );
+            kafkaTemplate.send(topicName, String.valueOf(videoId), json)
+                    .whenComplete((result, ex) -> {
+                        if (ex != null) {
+                            System.err.println("❌ Kafka send failed: " + ex.getMessage());
+                        } else {
+                            System.out.println("📦 Pushed to Kafka topic " + topicName +
+                                    " offset " + result.getRecordMetadata().offset());
+                        }
+                    });
 
-            Future<RecordMetadata> future = kafkaProducer.send(record);
-            RecordMetadata metadata = future.get();
-
-            if (metadata != null) {
-                System.out.printf("📦 Video [%d] pushed to Kafka topic [%s] for splitter service at offset %d%n",
-                        videoId, metadata.topic(), metadata.offset());
-            }
 
         } catch (Exception e) {
             System.err.printf("❌ Failed to push video [%d] to Kafka for splitter: %s%n", videoId, e.getMessage());

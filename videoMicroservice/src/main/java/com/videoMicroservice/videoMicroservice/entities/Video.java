@@ -17,9 +17,9 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Video {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
 
     private String title;
@@ -27,26 +27,37 @@ public class Video {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Column(name = "file_name")
     private String fileName;
 
+    @Column(name = "file_size")
     private Long fileSize;
 
+    @Column(name = "mime_type")
     private String mimeType;
 
+    @Column(nullable = false)
     private String visibility;
 
+    @Column(name = "video_url")
     private String videoUrl;
 
+    @Column(name = "thumbnail_url")
     private String thumbnailUrl;
 
+    @Column(name = "channel_name")
     private String channelName;
 
+    @Column(name = "channel_picture_url")
     private String channelPictureUrl;
 
-    private LocalDateTime uploadedAt = LocalDateTime.now();
+    @Column(name = "uploaded_at", nullable = false, updatable = false)
+    private LocalDateTime uploadedAt;
 
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+    @Column(name = "user_id")
     private Long userId;
 
     @Column(nullable = false)
@@ -60,7 +71,19 @@ public class Video {
     )
     private Set<Tag> tags = new HashSet<>();
 
-    private String uploadStatus; // e.g. "INITIATED", "UPLOADING", "COMPLETED"
+    private String uploadStatus;
 
-    private String uploadId; // e.g. AWS S3 upload session ID, if relevant
+    private String uploadId;
+
+    @PrePersist
+    void onCreate() {
+        uploadedAt = LocalDateTime.now();
+        updatedAt = uploadedAt;
+    }
+
+    @PreUpdate
+    void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 }
+

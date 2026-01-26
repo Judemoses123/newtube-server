@@ -19,7 +19,7 @@ public class KafkaService {
         this.splitterService = splitterService;
     }
 
-    @KafkaListener(topics = "video-split", groupId = "video-split-group")
+    @KafkaListener(topics = "video-split-topic", groupId = "video-split-group")
     public void listen(ConsumerRecord<String, String> consumerRecord) throws IOException {
         VideoSplitRequest request = objectMapper.readValue(consumerRecord.value(), VideoSplitRequest.class);
         splitterService.processResolution(request.getS3Key(), request.getVideoId(), request.getResolution());

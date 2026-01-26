@@ -24,14 +24,21 @@ public class Tag {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, nullable = false, length = 64)
+    @Column(nullable = false, unique = true, length = 64)
     private String name;
 
+    @Column(name = "usage_count", nullable = false)
     private Long usageCount = 0L;
 
-    private LocalDateTime createdAt = LocalDateTime.now();
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
 
     public void incrementUsage() {
         this.usageCount = this.usageCount == null ? 1 : this.usageCount + 1;
+    }
+
+    @PrePersist
+    void onCreate() {
+        createdAt = LocalDateTime.now();
     }
 }
