@@ -8,27 +8,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="7683e778-fe53-4c74-8425-b303ea8f61fc" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/videoMicroservice/src/main/resources/db/migration/V1__initial_schema.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/encoderMicroservice/src/main/java/com/encoderMicroservice/encoderMicroservice/config/KafkaConfig.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/encoderMicroservice/src/main/java/com/encoderMicroservice/encoderMicroservice/services/EncoderService.java" beforeDir="false" afterPath="$PROJECT_DIR$/encoderMicroservice/src/main/java/com/encoderMicroservice/encoderMicroservice/services/EncoderService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/encoderMicroservice/src/main/java/com/encoderMicroservice/encoderMicroservice/services/KafkaService.java" beforeDir="false" afterPath="$PROJECT_DIR$/encoderMicroservice/src/main/java/com/encoderMicroservice/encoderMicroservice/services/KafkaService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/encoderMicroservice/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/encoderMicroservice/src/main/resources/application.properties" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/eureka-service/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/eureka-service/src/main/resources/application.properties" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/gatewayMicroservice/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/gatewayMicroservice/src/main/resources/application.properties" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/recommendationService/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/recommendationService/src/main/resources/application.properties" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/splitterMicroservice/src/main/java/com/splitterMicroservice/splitterMicroservice/config/KafkaConfig.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/splitterMicroservice/src/main/java/com/splitterMicroservice/splitterMicroservice/services/KafkaService.java" beforeDir="false" afterPath="$PROJECT_DIR$/splitterMicroservice/src/main/java/com/splitterMicroservice/splitterMicroservice/services/KafkaService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/splitterMicroservice/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/splitterMicroservice/src/main/resources/application.properties" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/uploadMicroservice/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/uploadMicroservice/src/main/resources/application.properties" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/userMicroservice/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/userMicroservice/src/main/resources/application.properties" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/videoMicroservice/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/config/KafkaConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/config/KafkaConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/entities/Tag.java" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/entities/Tag.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/entities/Video.java" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/entities/Video.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/entities/VideoResolution.java" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/entities/VideoResolution.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/videoMicroservice/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/src/main/resources/application.properties" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/watchService/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/watchService/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
