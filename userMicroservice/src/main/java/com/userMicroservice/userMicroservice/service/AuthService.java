@@ -15,6 +15,7 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -35,8 +36,8 @@ public class AuthService {
     // ========================
     // SIGNUP
     // ========================
-    public ResponseEntity<HashMap<String, Object>> signup(UserDto userDto) {
-        HashMap<String, Object> response = new HashMap<>();
+    public ResponseEntity<Map<String, Object>> signup(UserDto userDto) {
+        Map<String, Object> response = new HashMap<>();
 
         Optional<User> existingUser = userRepository.findByEmailId(userDto.getEmailId());
         if (existingUser.isPresent()) {
@@ -53,31 +54,23 @@ public class AuthService {
 
         userRepository.save(user);
 
+        // Generate Token
         String token = jwtTokenUtil.getToken(user);
-
-        ResponseCookie cookie = ResponseCookie.from("token", token)
-                .httpOnly(true)
-                .secure(true)
-                .path("/")
-                .sameSite("None")
-                .maxAge(7 * 24 * 60 * 60)
-                .build();
 
         response.put("status", "success");
         response.put("message", "User created successfully");
+        response.put("token", token); // Token sent in body for LocalStorage
         response.put("name", user.getName());
         response.put("emailId", user.getEmailId());
 
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     // ========================
     // LOGIN
     // ========================
-    public ResponseEntity<HashMap<String, Object>> login(UserDto userDto) {
-        HashMap<String, Object> response = new HashMap<>();
+    public ResponseEntity<Map<String, Object>> login(UserDto userDto) {
+        Map<String, Object> response = new HashMap<>();
 
         Optional<User> userOpt = userRepository.findByEmailId(userDto.getEmailId());
         if (userOpt.isEmpty()) {
@@ -93,53 +86,34 @@ public class AuthService {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
 
+        // Generate Token
         String token = jwtTokenUtil.getToken(user);
-
-        ResponseCookie cookie = ResponseCookie.from("token", token)
-                .httpOnly(true)
-                .secure(true)
-                .path("/")
-                .sameSite("None")
-                .maxAge(7 * 24 * 60 * 60)
-                .build();
 
         response.put("status", "success");
         response.put("message", "Login successful");
+        response.put("token", token); // Token sent in body for LocalStorage
         response.put("name", user.getName());
         response.put("emailId", user.getEmailId());
 
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .body(response);
+        return ResponseEntity.ok(response);
     }
 
-    public ResponseEntity<HashMap<String, Object>> logout() {
-        HashMap<String, Object> response = new HashMap<>();
-
-        ResponseCookie cookie = ResponseCookie.from("token", "")
-                .httpOnly(true)
-                .secure(false) // true in prod (HTTPS)
-                .path("/")
-                .sameSite("Lax")
-                .maxAge(0)
-                .build();
-
+    public ResponseEntity<Map<String, Object>> logout() {
+        Map<String, Object> response = new HashMap<>();
         response.put("status", "success");
-        response.put("message", "Logged out successfully");
-
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .body(response);
+        response.put("message", "Client should now clear LocalStorage");
+        return ResponseEntity.ok(response);
     }
 
 
     // ========================
     // GET USER
     // ========================
-    public ResponseEntity<HashMap<String, Object>> getUser(String token) {
-        HashMap<String, Object> response = new HashMap<>();
+    public ResponseEntity<Map<String, Object>> getUser(String token) {
+        Map<String, Object> response = new HashMap<>();
 
         try {
+            // jwtTokenUtil extracts user from the 'Bearer' string
             User user = jwtTokenUtil.getUser(token);
 
             response.put("status", "success");
@@ -151,7 +125,7 @@ public class AuthService {
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             response.put("status", "failed");
-            response.put("message", "Invalid or expired token");
+            response.put("message", "Invalid or expired session");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
     }
@@ -162,32 +136,22 @@ public class AuthService {
     public ResponseEntity<?> updateUser(String token,
                                         MultipartFile channelPicture,
                                         String name) {
-
-        HashMap<String, Object> response = new HashMap<>();
+        Map<String, Object> response = new HashMap<>();
 
         try {
             User user = jwtTokenUtil.getUser(token);
 
-            // ---- Update avatar ----
             if (channelPicture != null && !channelPicture.isEmpty()) {
-
-                if (channelPicture.getContentType() == null ||
-                        !channelPicture.getContentType().startsWith("image/")) {
+                if (channelPicture.getContentType() == null || !channelPicture.getContentType().startsWith("image/")) {
                     return ResponseEntity.badRequest().body("Only image files are allowed");
                 }
 
-                String extension = "";
                 String original = channelPicture.getOriginalFilename();
-                if (original != null && original.contains(".")) {
-                    extension = original.substring(original.lastIndexOf("."));
-                }
+                String extension = (original != null && original.contains("."))
+                        ? original.substring(original.lastIndexOf(".")) : "";
 
-                String s3Key = String.format(
-                        "users/%d/channel/avatar_%d%s",
-                        user.getUserId(),
-                        System.currentTimeMillis(),
-                        extension
-                );
+                String s3Key = String.format("users/%d/channel/avatar_%d%s",
+                        user.getUserId(), System.currentTimeMillis(), extension);
 
                 s3Client.putObject(
                         PutObjectRequest.builder()
@@ -196,17 +160,12 @@ public class AuthService {
                                 .contentType(channelPicture.getContentType())
                                 .cacheControl("public, max-age=31536000")
                                 .build(),
-                        software.amazon.awssdk.core.sync.RequestBody.fromBytes(
-                                channelPicture.getBytes()
-                        )
+                        software.amazon.awssdk.core.sync.RequestBody.fromBytes(channelPicture.getBytes())
                 );
 
-                user.setChannelPictureUrl(
-                        "https://d3bf5hxirreilw.cloudfront.net/" + s3Key
-                );
+                user.setChannelPictureUrl("https://d3bf5hxirreilw.cloudfront.net/" + s3Key);
             }
 
-            // ---- Update name ----
             if (name != null && !name.isBlank()) {
                 user.setName(name.trim());
             }
@@ -214,39 +173,32 @@ public class AuthService {
             userRepository.save(user);
 
             response.put("status", "success");
-            response.put("message", "User updated successfully");
             response.put("userId", user.getUserId());
             response.put("name", user.getName());
-            response.put("emailId", user.getEmailId());
             response.put("channelPictureUrl", user.getChannelPictureUrl());
 
             return ResponseEntity.ok(response);
-
         } catch (Exception e) {
-            e.printStackTrace();
             response.put("status", "failed");
-            response.put("message", "Failed to update user");
+            response.put("message", "Update failed");
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
     }
 
-    public ResponseEntity<HashMap<String, Object>> findUserById(Long userId) {
-        HashMap<String, Object> response = new HashMap<>();
-
-        try {
-            User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
-
-            response.put("status", "success");
-            response.put("userId", user.getUserId());
-            response.put("name", user.getName());
-            response.put("emailId", user.getEmailId());
-            response.put("channelPictureUrl", user.getChannelPictureUrl());
-
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            response.put("status", "failed");
-            response.put("message", "Invalid or expired token");
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
-        }
+    public ResponseEntity<Map<String, Object>> findUserById(Long userId) {
+        Map<String, Object> response = new HashMap<>();
+        return userRepository.findById(userId)
+                .map(user -> {
+                    response.put("status", "success");
+                    response.put("userId", user.getUserId());
+                    response.put("name", user.getName());
+                    response.put("channelPictureUrl", user.getChannelPictureUrl());
+                    return ResponseEntity.ok(response);
+                })
+                .orElseGet(() -> {
+                    response.put("status", "failed");
+                    response.put("message", "User not found");
+                    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+                });
     }
 }

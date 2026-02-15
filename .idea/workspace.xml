@@ -9,6 +9,7 @@
   <component name="ChangeListManager">
     <list default="true" id="7683e778-fe53-4c74-8425-b303ea8f61fc" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/userMicroservice/src/main/java/com/userMicroservice/userMicroservice/service/AuthService.java" beforeDir="false" afterPath="$PROJECT_DIR$/userMicroservice/src/main/java/com/userMicroservice/userMicroservice/service/AuthService.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
