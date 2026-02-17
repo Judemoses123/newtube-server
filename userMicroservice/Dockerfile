@@ -1,20 +1,17 @@
-FROM eclipse-temurin:17-jdk AS build
-
+# --- Stage 1: Build Stage ---
+FROM maven:3.8.4-openjdk-17-slim AS build
 WORKDIR /app
 
-COPY mvnw .
-COPY .mvn .mvn
-COPY pom.xml .
+# Copy everything at once to simplify the build context
+COPY . .
 
-# 🔑 Critical fix
-RUN chmod +x mvnw
+# Run the package command directly. 
+# We'll add some flags to help with flaky networks.
+RUN mvn clean package -DskipTests -B -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false
 
-COPY src src
-RUN ./mvnw clean package -Dmaven.test.skip=true
-
-FROM eclipse-temurin:17-jre
+# --- Stage 2: Runtime Stage ---
+FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
-
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]
