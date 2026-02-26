@@ -44,11 +44,7 @@ public class VideoController {
     }
 
     private String normalizeTag(String raw) {
-        return raw
-                .trim()
-                .toLowerCase()
-                .replaceAll("[^a-z0-9]+", "-")
-                .replaceAll("(^-|-$)", "");
+        return raw.trim().toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("(^-|-$)", "");
     }
 
     @PostMapping("/initiate")
@@ -75,14 +71,12 @@ public class VideoController {
                 String normalized = normalizeTag(rawTag);
                 if (normalized.isBlank()) continue;
 
-                Tag tag = tagRepository
-                        .findByName(normalized)
-                        .orElseGet(() -> {
-                            Tag newTag = new Tag();
-                            newTag.setName(normalized);
-                            newTag.setUsageCount(0L);
-                            return tagRepository.save(newTag);
-                        });
+                Tag tag = tagRepository.findByName(normalized).orElseGet(() -> {
+                    Tag newTag = new Tag();
+                    newTag.setName(normalized);
+                    newTag.setUsageCount(0L);
+                    return tagRepository.save(newTag);
+                });
 
                 tag.incrementUsage();
                 newVideo.getTags().add(tag);
@@ -99,13 +93,7 @@ public class VideoController {
         response.setChannelName(saved.getChannelName());
         response.setChannelPictureUrl(saved.getChannelPictureUrl());
 
-// 🔥 FLATTEN TAGS HERE
-        response.setTags(
-                saved.getTags()
-                        .stream()
-                        .map(Tag::getName)
-                        .toList()
-        );
+        response.setTags(saved.getTags().stream().map(Tag::getName).toList());
 
         return response;
 
@@ -113,60 +101,35 @@ public class VideoController {
 
     @PostMapping("/{videoId}/complete")
     public VideoDto completeVideo(@PathVariable Long videoId, @RequestBody String key) {
-        Video video = videoRepository.findById(videoId)
-                .orElseThrow(() -> new RuntimeException("Video not found with ID: " + videoId));
+        Video video = videoRepository.findById(videoId).orElseThrow(() -> new RuntimeException("Video not found with ID: " + videoId));
 
         video.setUploadStatus("UPLOADING");
         video.setVideoUrl(key);
         videoRepository.save(video);
 //        Video Processing Pipeline Starts Here
-        VideoEncodingRequest request = new VideoEncodingRequest(
-                video.getId(),
-                video.getVideoUrl(),
-                "newtube-videos",
-                video.getUserId(),
-                LocalDateTime.now()
-        );
+        VideoEncodingRequest request = new VideoEncodingRequest(video.getId(), video.getVideoUrl(), "newtube-videos", video.getUserId(), LocalDateTime.now());
         kafkaService.pushToVideoEncoderQueue(request);
 //        Push to kafka
         System.out.println("Video Entity");
         System.out.println(video);
 
-        VideoDto completedResponse = new VideoDto(
-                videoId,
-                video.getFileName(),
-                video.getFileSize(),
-                video.getMimeType(),
-                video.getTitle(),
-                video.getDescription(),
-                video.getVisibility(),
-                video.getUserId()
-        );
-        completedResponse.setTags(
-                video.getTags()
-                        .stream()
-                        .map(Tag::getName)
-                        .toList()
-        );
+        VideoDto completedResponse = new VideoDto(videoId, video.getFileName(), video.getFileSize(), video.getMimeType(), video.getTitle(), video.getDescription(), video.getVisibility(), video.getUserId());
+        completedResponse.setTags(video.getTags().stream().map(Tag::getName).toList());
 
         System.out.println(completedResponse);
         return completedResponse;
     }
 
     @PostMapping("/{videoId}/ready")
-    public ResponseEntity<Boolean> markVideoReady(
-            @PathVariable Long videoId,
-            @RequestBody VideoUploadResult resultDto) {
+    public ResponseEntity<Boolean> markVideoReady(@PathVariable Long videoId, @RequestBody VideoUploadResult resultDto) {
 
-        Video video = videoRepository.findById(videoId)
-                .orElseThrow(() -> new RuntimeException("Video not found with ID: " + videoId));
+        Video video = videoRepository.findById(videoId).orElseThrow(() -> new RuntimeException("Video not found with ID: " + videoId));
 
         video.setUploadStatus(resultDto.getStatus() != null ? resultDto.getStatus() : "COMPLETED");
         video.setVideoUrl(resultDto.getS3Key());
         video.setUpdatedAt(LocalDateTime.now());
 
-        System.out.println("Video " + videoId + " marked " + resultDto.getStatus()
-                + " for " + resultDto.getResolution() + "p");
+        System.out.println("Video " + videoId + " marked " + resultDto.getStatus() + " for " + resultDto.getResolution() + "p");
 
         videoRepository.save(video);
 
@@ -174,23 +137,37 @@ public class VideoController {
     }
 
     @GetMapping("/{videoId}/status")
-    public Map<String, String> getVideoStatus(@PathVariable("videoId") Long videoId) {
+    public Map<String, ?> getVideoStatus(@PathVariable("videoId") Long videoId) {
         System.out.println("videoId: " + videoId);
-        Video video = videoRepository.findById(videoId)
-                .orElseThrow(() -> new RuntimeException("Video not found"));
-        return Map.of("status", video.getUploadStatus());
+        Video video = videoRepository.findById(videoId).orElseThrow(() -> new RuntimeException("Video not found"));
+        return Map.of("status", video.getUploadStatus() != null ? video.getUploadStatus() : "UNKNOWN", "uploadPercentage", video.getUploadPercentage() != null ? video.getUploadPercentage() : 0);
+    }
+
+    @PostMapping("/{videoId}/status")
+    public void uploadProgressStatus(@PathVariable("videoId") Long videoId, @RequestBody VideoProgressUpdate request) {
+        Integer newPercentage = request.getUploadPercentage();
+
+        Video video = videoRepository.findById(videoId).orElseThrow(() -> new RuntimeException("Video not found"));
+
+        int current = video.getUploadPercentage() != null ? video.getUploadPercentage() : 0;
+        int finalPercentage = Math.max(current, newPercentage);   // Never go backwards
+
+        video.setUploadPercentage(finalPercentage);
+        videoRepository.save(video);
+
+        System.out.println("✅ Progress updated for video " + videoId + ": " + finalPercentage + "%");
     }
 
     @PostMapping("/resolution/initiate")
-    public VideoResolution initiateVideoResolution(@RequestBody VideoResolutionDto resolution) {
-        System.out.println(resolution);
-        VideoResolution newResolution = new VideoResolution();
-        newResolution.setVideoId(resolution.getVideoId());
-        newResolution.setResolution(resolution.getResolution());
-        newResolution.setStatus(VideoResolution.Status.PENDING);
-        newResolution.setCreatedAt(LocalDateTime.now());
-
-        return videoResolutionRepository.save(newResolution);
+    public void initiateVideoResolution(@RequestBody VideoResolutionDto dto) {
+        videoResolutionRepository.findByVideoIdAndResolution(dto.getVideoId(), dto.getResolution()).orElseGet(() -> {
+            VideoResolution vr = new VideoResolution();
+            vr.setVideoId(dto.getVideoId());
+            vr.setResolution(dto.getResolution());
+            vr.setStatus(VideoResolution.Status.PENDING);
+            vr.setCreatedAt(LocalDateTime.now());
+            return videoResolutionRepository.save(vr);
+        });
     }
 
     private int estimateBitrate(int resolution) {
@@ -217,33 +194,21 @@ public class VideoController {
 
     private String generateAndUploadMasterPlaylist(Long videoId) {
 
-        List<VideoResolution> resolutions =
-                videoResolutionRepository.findByVideoId(videoId);
+        List<VideoResolution> resolutions = videoResolutionRepository.findByVideoId(videoId);
 
         StringBuilder playlist = new StringBuilder();
         playlist.append("#EXTM3U\n");
         playlist.append("#EXT-X-VERSION:3\n\n");
 
         for (VideoResolution r : resolutions) {
-            playlist.append("#EXT-X-STREAM-INF:BANDWIDTH=")
-                    .append(estimateBitrate(r.getResolution()))
-                    .append(",RESOLUTION=")
-                    .append(getResolutionDimensions(r.getResolution()))
-                    .append("\n")
+            playlist.append("#EXT-X-STREAM-INF:BANDWIDTH=").append(estimateBitrate(r.getResolution())).append(",RESOLUTION=").append(getResolutionDimensions(r.getResolution())).append("\n")
                     // IMPORTANT: relative paths, no bucket, no leading slash
                     .append(String.format("%dp/master.m3u8\n\n", r.getResolution()));
         }
 
         String playlistKey = String.format("videos/%d/hls/master.m3u8", videoId);
 
-        s3Client.putObject(
-                PutObjectRequest.builder()
-                        .bucket("newtube-videos")
-                        .key(playlistKey)
-                        .contentType("application/x-mpegURL")
-                        .build(),
-                software.amazon.awssdk.core.sync.RequestBody.fromString(playlist.toString())
-        );
+        s3Client.putObject(PutObjectRequest.builder().bucket("newtube-videos").key(playlistKey).contentType("application/x-mpegURL").build(), software.amazon.awssdk.core.sync.RequestBody.fromString(playlist.toString()));
 
         return playlistKey;
     }
@@ -251,26 +216,16 @@ public class VideoController {
     @GetMapping("/{videoId}")
     public WatchVideoDto getWatchData(@PathVariable Long videoId) {
 
-        Video video = videoRepository.findById(videoId)
-                .orElseThrow(() -> new ResourceNotFoundException("Video not found"));
+        Video video = videoRepository.findById(videoId).orElseThrow(() -> new ResourceNotFoundException("Video not found"));
 
         if (!"READY".equals(video.getUploadStatus())) {
             throw new IllegalStateException("Video is not ready for playback");
         }
 
         String cloudFrontBaseUrl = "https://d3bf5hxirreilw.cloudfront.net";
-        String hlsMasterUrl =
-                cloudFrontBaseUrl + "/videos/" + video.getId() + "/hls/master.m3u8";
+        String hlsMasterUrl = cloudFrontBaseUrl + "/videos/" + video.getId() + "/hls/master.m3u8";
 
-        List<Integer> resolutions =
-                videoResolutionRepository
-                        .findByVideoIdAndStatusOrderByResolutionDesc(
-                                videoId,
-                                VideoResolution.Status.DONE
-                        )
-                        .stream()
-                        .map(VideoResolution::getResolution)
-                        .toList();
+        List<Integer> resolutions = videoResolutionRepository.findByVideoIdAndStatusOrderByResolutionDesc(videoId, VideoResolution.Status.DONE).stream().map(VideoResolution::getResolution).toList();
 
         System.out.println(resolutions);
 
@@ -298,9 +253,7 @@ public class VideoController {
     public ResponseEntity<VideoResolution> saveVideoResolution(@RequestBody VideoResolution resolution) {
 
         // 1) Fetch the DB entity
-        VideoResolution vr = videoResolutionRepository
-                .findByVideoIdAndResolution(resolution.getVideoId(), resolution.getResolution())
-                .orElseThrow(() -> new RuntimeException("Resolution not found for video"));
+        VideoResolution vr = videoResolutionRepository.findByVideoIdAndResolution(resolution.getVideoId(), resolution.getResolution()).orElseThrow(() -> new RuntimeException("Resolution not found for video"));
 
         // 2) Update fields
         if (resolution.getOutputUrl() != null) {
@@ -312,8 +265,7 @@ public class VideoController {
         videoResolutionRepository.saveAndFlush(vr);
 
         // 3) Check pending resolutions for this video
-        boolean hasPending = videoResolutionRepository
-                .existsByVideoIdAndStatus(resolution.getVideoId(), VideoResolution.Status.PENDING);
+        boolean hasPending = videoResolutionRepository.existsByVideoIdAndStatus(resolution.getVideoId(), VideoResolution.Status.PENDING);
 
         System.out.println("PENDING ONES: ");
         System.out.println(hasPending);
@@ -323,8 +275,7 @@ public class VideoController {
 
             String masterKey = generateAndUploadMasterPlaylist(resolution.getVideoId());
 
-            Video video = videoRepository.findById(resolution.getVideoId())
-                    .orElseThrow(() -> new RuntimeException("Video not found"));
+            Video video = videoRepository.findById(resolution.getVideoId()).orElseThrow(() -> new RuntimeException("Video not found"));
 
             video.setVideoUrl(masterKey);
             video.setUploadStatus("READY");
@@ -341,8 +292,7 @@ public class VideoController {
     @PostMapping("/{videoId}/view")
     public ResponseEntity<Void> incrementView(@PathVariable Long videoId) {
 
-        Video video = videoRepository.findById(videoId)
-                .orElseThrow(() -> new RuntimeException("Video not found"));
+        Video video = videoRepository.findById(videoId).orElseThrow(() -> new RuntimeException("Video not found"));
 
         video.setViewCount(video.getViewCount() + 1);
         videoRepository.save(video);
@@ -351,10 +301,7 @@ public class VideoController {
     }
 
     @PostMapping("/{videoId}/thumbnail")
-    public ResponseEntity<?> uploadThumbnail(
-            @PathVariable Long videoId,
-            @RequestParam("thumbnail") MultipartFile file
-    ) {
+    public ResponseEntity<?> uploadThumbnail(@PathVariable Long videoId, @RequestParam("thumbnail") MultipartFile file) {
         if (file.isEmpty()) {
             return ResponseEntity.badRequest().body("Thumbnail file is required");
         }
@@ -363,8 +310,7 @@ public class VideoController {
             return ResponseEntity.badRequest().body("Only image files are allowed");
         }
 
-        Video video = videoRepository.findById(videoId)
-                .orElseThrow(() -> new RuntimeException("Video not found"));
+        Video video = videoRepository.findById(videoId).orElseThrow(() -> new RuntimeException("Video not found"));
 
         try {
             String extension = "";
@@ -375,100 +321,55 @@ public class VideoController {
             }
 
             // S3 key (YouTube-like structure)
-            String s3Key = String.format(
-                    "videos/%d/thumbnail/%d%s",
-                    videoId,
-                    System.currentTimeMillis(),
-                    extension
-            );
+            String s3Key = String.format("videos/%d/thumbnail/%d%s", videoId, System.currentTimeMillis(), extension);
 
-            s3Client.putObject(
-                    PutObjectRequest.builder()
-                            .bucket("newtube-videos")
-                            .key(s3Key)
-                            .contentType(file.getContentType())
-                            .cacheControl("public, max-age=31536000")
-                            .build(),
-                    software.amazon.awssdk.core.sync.RequestBody.fromBytes(file.getBytes())
-            );
+            s3Client.putObject(PutObjectRequest.builder().bucket("newtube-videos").key(s3Key).contentType(file.getContentType()).cacheControl("public, max-age=31536000").build(), software.amazon.awssdk.core.sync.RequestBody.fromBytes(file.getBytes()));
 
             // CloudFront URL
-            String thumbnailUrl =
-                    "https://d3bf5hxirreilw.cloudfront.net/" + s3Key;
+            String thumbnailUrl = "https://d3bf5hxirreilw.cloudfront.net/" + s3Key;
 
             video.setThumbnailUrl(thumbnailUrl);
             video.setUpdatedAt(LocalDateTime.now());
             videoRepository.save(video);
 
-            return ResponseEntity
-                    .status(HttpStatus.CREATED)
-                    .body(Map.of("thumbnailUrl", thumbnailUrl));
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("thumbnailUrl", thumbnailUrl));
 
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Failed to upload thumbnail");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to upload thumbnail");
         }
     }
 
     @GetMapping
-    public List<GetVideoDto> getVideos(
-            @RequestParam(required = false) String q,
-            @RequestParam(required = false) List<String> tags,
-            @RequestParam(required = false) Long userId
-    ) {
+    public List<GetVideoDto> getVideos(@RequestParam(required = false) String q, @RequestParam(required = false) List<String> tags, @RequestParam(required = false) Long userId) {
 
-        List<String> normalizedTags = tags == null
-                ? null
-                : tags.stream()
-                .map(this::normalizeTag)
-                .filter(t -> !t.isBlank())
-                .toList();
+        List<String> normalizedTags = tags == null ? null : tags.stream().map(this::normalizeTag).filter(t -> !t.isBlank()).toList();
 
-        List<Video> videos =
-                videoRepository.searchVideos(q, normalizedTags, userId);
+        List<Video> videos = videoRepository.searchVideos(q, normalizedTags, userId);
 
-        return videos.stream()
-                .map(video -> {
-                    GetVideoDto dto = new GetVideoDto();
-                    dto.setId(video.getId());
-                    dto.setVideoTitle(video.getTitle());
-                    dto.setThumbnailUrl(video.getThumbnailUrl());
-                    dto.setViewCount(video.getViewCount());
-                    dto.setUploadedAt(video.getUploadedAt());
-                    dto.setUserId(video.getUserId());
-                    dto.setChannelName(video.getChannelName());
-                    dto.setChannelPictureUrl(video.getChannelPictureUrl());
-                    return dto;
-                })
-                .toList();
+        return videos.stream().map(video -> {
+            GetVideoDto dto = new GetVideoDto();
+            dto.setId(video.getId());
+            dto.setVideoTitle(video.getTitle());
+            dto.setThumbnailUrl(video.getThumbnailUrl());
+            dto.setViewCount(video.getViewCount());
+            dto.setUploadedAt(video.getUploadedAt());
+            dto.setUserId(video.getUserId());
+            dto.setChannelName(video.getChannelName());
+            dto.setChannelPictureUrl(video.getChannelPictureUrl());
+            return dto;
+        }).toList();
     }
 
     @GetMapping("/tags")
-    public List<TagDto> getRecommendedTags(
-            @RequestParam(defaultValue = "20") int limit
-    ) {
+    public List<TagDto> getRecommendedTags(@RequestParam(defaultValue = "20") int limit) {
 
-        return tagRepository
-                .findTop20ByOrderByUsageCountDesc()
-                .stream()
-                .limit(limit)
-                .map(tag -> new TagDto(
-                        tag.getName(),
-                        tag.getUsageCount()
-                ))
-                .toList();
+        return tagRepository.findTop20ByOrderByUsageCountDesc().stream().limit(limit).map(tag -> new TagDto(tag.getName(), tag.getUsageCount())).toList();
     }
 
     @GetMapping("/suggestions")
-    public List<VideoSuggestionDto> suggestions(
-            @RequestParam("q") String query
-    ) {
-        return videoRepository.findTop10ByTitleContainingIgnoreCase(query)
-                .stream()
-                .map(video -> new VideoSuggestionDto(video.getId(), video.getTitle()))
-                .toList();
+    public List<VideoSuggestionDto> suggestions(@RequestParam("q") String query) {
+        return videoRepository.findTop10ByTitleContainingIgnoreCase(query).stream().map(video -> new VideoSuggestionDto(video.getId(), video.getTitle())).toList();
     }
 
     @GetMapping("/test")

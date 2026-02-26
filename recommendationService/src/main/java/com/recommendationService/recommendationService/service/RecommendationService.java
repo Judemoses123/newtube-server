@@ -18,10 +18,15 @@ public class RecommendationService {
         this.videoRepository = videoRepository;
     }
 
-    public List<RecommendedVideoDto> getRecommendations() {
+    public List<RecommendedVideoDto> getRecommendations(List<String> tags) {
 
-        List<Video> trending =
-                videoRepository.findTrending(PageRequest.of(0, 30));
+        List<Video> trending;
+
+        if (tags == null || tags.isEmpty()) {
+            trending = videoRepository.findTrending(PageRequest.of(0, 30));
+        } else {
+            trending = videoRepository.findTrendingByTags(tags, PageRequest.of(0, 30));
+        }
 
         return trending.stream()
                 .limit(20)

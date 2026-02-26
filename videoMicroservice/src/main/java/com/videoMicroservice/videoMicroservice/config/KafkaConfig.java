@@ -13,7 +13,7 @@ public class KafkaConfig {
     @Value("${kafka.group.video-encode}")
     private String videoEncodeGroup;
 
-    @Value("${kafka.boostrap.servers}")
+    @Value("${spring.kafka.bootstrap-servers}")
     private String bootstrapServers;
 
 

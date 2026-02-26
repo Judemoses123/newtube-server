@@ -2,10 +2,7 @@ package com.recommendationService.recommendationService.controller;
 
 import com.recommendationService.recommendationService.dto.RecommendedVideoDto;
 import com.recommendationService.recommendationService.service.RecommendationService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -20,8 +17,9 @@ public class RecommendationController {
     }
 
     @GetMapping()
-    public List<RecommendedVideoDto> recommend(){
-        return recommendationService.getRecommendations();
+    public List<RecommendedVideoDto> recommend(
+            @RequestParam(required = false) List<String> tags) {   // ← PUT TAGS HERE
+        return recommendationService.getRecommendations(tags);
     }
 
     @GetMapping("/{videoId}")

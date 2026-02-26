@@ -19,20 +19,10 @@ public class SecurityConfig {
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
                 .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
-                .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint((exchange, ex2) -> {
-                            exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
-                            exchange.getResponse().getHeaders().remove("WWW-Authenticate");
-                            return Mono.empty();
-                        })
-                )
-                .authorizeExchange(exchange -> exchange
+                .authorizeExchange(ex -> ex
                         .pathMatchers(HttpMethod.OPTIONS).permitAll()
-                        .pathMatchers("/eureka/**", "/api/auth/**").permitAll()
                         .anyExchange().permitAll()
                 );
-
         return http.build();
     }
-
 }

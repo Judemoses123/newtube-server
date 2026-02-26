@@ -71,9 +71,14 @@ public class Video {
     )
     private Set<Tag> tags = new HashSet<>();
 
-    private String uploadStatus;
-
+    @Column(name = "upload_id")
     private String uploadId;
+
+    @Column(name = "upload_status")
+    private String uploadStatus = "INITIATED";
+
+    @Column(name = "upload_percentage")
+    private Integer uploadPercentage = 0;
 
     @PrePersist
     void onCreate() {

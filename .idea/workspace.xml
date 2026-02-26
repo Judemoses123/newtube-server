@@ -8,8 +8,37 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="7683e778-fe53-4c74-8425-b303ea8f61fc" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/encoderMicroservice/src/main/java/com/encoderMicroservice/encoderMicroservice/dto/VideoProgressUpdate.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/recommendationService/src/main/java/com/recommendationService/recommendationService/entity/Tag.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/splitterMicroservice/src/main/java/com/splitterMicroservice/splitterMicroservice/dto/VideoProgressUpdate.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/dto/VideoProgressUpdate.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/dto/VideoProgressUpdate.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/videoMicroservice/src/main/resources/db/migration/V1__create_initial_schema.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.env.dev" beforeDir="false" afterPath="$PROJECT_DIR$/.env.dev" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/userMicroservice/src/main/java/com/userMicroservice/userMicroservice/service/AuthService.java" beforeDir="false" afterPath="$PROJECT_DIR$/userMicroservice/src/main/java/com/userMicroservice/userMicroservice/service/AuthService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/encoderMicroservice/src/main/java/com/encoderMicroservice/encoderMicroservice/client/VideoClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/encoderMicroservice/src/main/java/com/encoderMicroservice/encoderMicroservice/client/VideoClient.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/encoderMicroservice/src/main/java/com/encoderMicroservice/encoderMicroservice/services/EncoderService.java" beforeDir="false" afterPath="$PROJECT_DIR$/encoderMicroservice/src/main/java/com/encoderMicroservice/encoderMicroservice/services/EncoderService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gatewayMicroservice/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/gatewayMicroservice/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gatewayMicroservice/src/main/java/gatewayMicroservice/gatewayMicroservice/configuration/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/gatewayMicroservice/src/main/java/gatewayMicroservice/gatewayMicroservice/configuration/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gatewayMicroservice/src/main/java/gatewayMicroservice/gatewayMicroservice/configuration/WebFluxConfig.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/gatewayMicroservice/src/test/java/gatewayMicroservice/gatewayMicroservice/GatewayMicroserviceApplicationTests.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/recommendationService/src/main/java/com/recommendationService/recommendationService/controller/RecommendationController.java" beforeDir="false" afterPath="$PROJECT_DIR$/recommendationService/src/main/java/com/recommendationService/recommendationService/controller/RecommendationController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/recommendationService/src/main/java/com/recommendationService/recommendationService/entity/Video.java" beforeDir="false" afterPath="$PROJECT_DIR$/recommendationService/src/main/java/com/recommendationService/recommendationService/entity/Video.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/recommendationService/src/main/java/com/recommendationService/recommendationService/repository/VideoRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/recommendationService/src/main/java/com/recommendationService/recommendationService/repository/VideoRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/recommendationService/src/main/java/com/recommendationService/recommendationService/service/RecommendationService.java" beforeDir="false" afterPath="$PROJECT_DIR$/recommendationService/src/main/java/com/recommendationService/recommendationService/service/RecommendationService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/splitterMicroservice/src/main/java/com/splitterMicroservice/splitterMicroservice/client/VideoClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/splitterMicroservice/src/main/java/com/splitterMicroservice/splitterMicroservice/client/VideoClient.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/splitterMicroservice/src/main/java/com/splitterMicroservice/splitterMicroservice/services/SplitterService.java" beforeDir="false" afterPath="$PROJECT_DIR$/splitterMicroservice/src/main/java/com/splitterMicroservice/splitterMicroservice/services/SplitterService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/uploadMicroservice/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/uploadMicroservice/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/clients/VideoClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/clients/VideoClient.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/controllers/UploadController.java" beforeDir="false" afterPath="$PROJECT_DIR$/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/controllers/UploadController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java" beforeDir="false" afterPath="$PROJECT_DIR$/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/videoMicroservice/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/config/KafkaConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/config/KafkaConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/controllers/VideoController.java" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/controllers/VideoController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/entities/Video.java" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/entities/Video.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/videoMicroservice/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/videoMicroservice/src/main/resources/db/migration/V1__initial_schema.sql" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -47,6 +76,9 @@
   &quot;associatedIndex&quot;: 3
 }</component>
   <component name="ProjectId" id="2kgXRiXLXdfZmT85kbBS8DyOTAr" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />

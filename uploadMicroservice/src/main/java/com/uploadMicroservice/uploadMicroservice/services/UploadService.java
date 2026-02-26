@@ -2,10 +2,7 @@ package com.uploadMicroservice.uploadMicroservice.services;
 
 import com.uploadMicroservice.uploadMicroservice.clients.UserClient;
 import com.uploadMicroservice.uploadMicroservice.clients.VideoClient;
-import com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest;
-import com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto;
-import com.uploadMicroservice.uploadMicroservice.dto.UserDto;
-import com.uploadMicroservice.uploadMicroservice.dto.VideoDto;
+import com.uploadMicroservice.uploadMicroservice.dto.*;
 import com.uploadMicroservice.uploadMicroservice.entities.UploadSession;
 import com.uploadMicroservice.uploadMicroservice.repositories.UploadSessionRepository;
 import org.springframework.http.ResponseEntity;
@@ -114,6 +111,9 @@ public class UploadService {
 
         uploadSessionRepository.save(newUploadSession);
 
+        System.out.println("SETTING VIDEO TO 5");
+        videoClient.uploadProgressStatus(videoId, new VideoProgressUpdate(5));
+
         // Step 7: Return presigned URLs and metadata
         return ResponseEntity.ok(Map.of(
                 "message", "Upload session created successfully",
@@ -161,6 +161,9 @@ public class UploadService {
                     uploadSession.getVideoId(),
                     response.key()
             );
+            System.out.println("SETTING VIDEO TO 15");
+
+            videoClient.uploadProgressStatus(video.getId(), new VideoProgressUpdate(15));
 
 
             return video;

@@ -9,7 +9,7 @@ services:
     image: mysql:8.0
     container_name: mysql
     restart: always
-    env_file: [.env.dev]
+    env_file: [ .env.dev ]
     volumes:
       - mysqldata:/var/lib/mysql
     ports:
@@ -19,7 +19,7 @@ services:
     # Optimized for low-RAM environment
     command: --innodb-buffer-pool-size=64M --performance_schema=OFF --innodb-log-buffer-size=8M --max-connections=50
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
       interval: 60s
       timeout: 10s
       retries: 5
@@ -41,14 +41,14 @@ services:
       - newtube-net
     healthcheck:
       # Switched to a significantly lighter TCP check instead of heavy python 'cub'
-      test: ["CMD-SHELL", "echo ruok | nc localhost 2181 || exit 1"]
+      test: [ "CMD-SHELL", "echo ruok | nc localhost 2181 || exit 1" ]
       interval: 15s
       timeout: 10s       # Increased timeout
       retries: 5
       start_period: 40s  # Gives the JVM time to boot before failing checks
     deploy:
       resources:
-        limits: {cpus: "0.10", memory: 128M}
+        limits: { cpus: "0.10", memory: 128M }
     logging: *default-logging
 
   kafka:
@@ -56,7 +56,7 @@ services:
     container_name: kafka
     restart: always
     depends_on:
-      zookeeper: {condition: service_healthy}
+      zookeeper: { condition: service_healthy }
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
@@ -68,178 +68,182 @@ services:
     networks:
       - newtube-net
     healthcheck:
-      test: ["CMD", "kafka-topics", "--bootstrap-server", "localhost:9092", "--list"]
+      test: [ "CMD", "kafka-topics", "--bootstrap-server", "localhost:9092", "--list" ]
       interval: 60s
       retries: 3
     deploy:
       resources:
-        limits: {cpus: "0.30", memory: 400M}
+        limits: { cpus: "0.30", memory: 400M }
     logging: *default-logging
 
   kafka-init:
     image: confluentinc/cp-kafka:7.6.1
     container_name: kafka-init
     depends_on:
-      kafka: {condition: service_healthy}
+      kafka: { condition: service_healthy }
     networks:
       - newtube-net
-    entrypoint: ["/bin/sh", "-c"]
+    entrypoint: [ "/bin/sh", "-c" ]
     command: >
       sh -c "kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic video-encode-topic --partitions 1 --replication-factor 1 &&
              kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic video-split-topic --partitions 1 --replication-factor 1"
     deploy:
       resources:
-        limits: {cpus: "0.10", memory: 100M}
+        limits: { cpus: "0.10", memory: 100M }
 
   eureka-service:
     build: ./eureka-service
     container_name: eureka-service
     restart: always
-    env_file: [.env.dev]
-    ports: ["8761:8080"]
+    env_file: [ .env.dev ]
+    ports: [ "8761:8080" ]
     networks:
       - newtube-net
     environment:
       - JAVA_OPTS=-Xms64m -Xmx192m -XX:+UseSerialGC -Xss256k -XX:TieredStopAtLevel=1 -XX:MinHeapFreeRatio=20 -XX:MaxHeapFreeRatio=40
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/actuator/health" ]
       interval: 60s
       start_period: 90s
     deploy:
       resources:
-        limits: {cpus: "0.20", memory: 256M}
+        limits: { cpus: "0.20", memory: 256M }
     logging: *default-logging
 
   gateway-service:
-    image: judemoses123/gateway-service:latest
+    #    image: judemoses123/gateway-service:latest
+    build:
+      context: ./gatewayMicroservice
+      dockerfile: Dockerfile
     container_name: gateway-service
     restart: always
-    env_file: [.env.dev]
-    ports: ["8080:8080"]
+    env_file: [ .env.dev ]
+    ports: [ "8080:8080" ]
     depends_on:
-      eureka-service: {condition: service_healthy}
-    networks: [newtube-net]
+      eureka-service: { condition: service_healthy }
+    networks: [ newtube-net ]
     environment:
       - JAVA_OPTS=-Xms64m -Xmx192m -XX:+UseSerialGC -Xss256k -XX:TieredStopAtLevel=1 -XX:MinHeapFreeRatio=20 -XX:MaxHeapFreeRatio=40
     deploy:
       resources:
-        limits: {cpus: "0.20", memory: 256M}
+        limits: { cpus: "0.20", memory: 256M }
     logging: *default-logging
 
   user-service:
     image: judemoses123/user-service:latest
     container_name: user-service
     restart: always
-    env_file: [.env.dev]
-    ports: ["8085:8080"]
+    env_file: [ .env.dev ]
+    ports: [ "8085:8080" ]
     depends_on:
-      eureka-service: {condition: service_healthy}
-    networks: [newtube-net]
+      eureka-service: { condition: service_healthy }
+    networks: [ newtube-net ]
     environment:
       - JAVA_OPTS=-Xms64m -Xmx192m -XX:+UseSerialGC -Xss256k -XX:TieredStopAtLevel=1 -XX:MinHeapFreeRatio=20 -XX:MaxHeapFreeRatio=40
     deploy:
       resources:
-        limits: {cpus: "0.15", memory: 220M}
+        limits: { cpus: "0.15", memory: 220M }
     logging: *default-logging
 
   upload-service:
-    image: judemoses123/upload-service:latest
+    #    image: judemoses123/upload-service:latest
+    build: ./uploadMicroservice
     container_name: upload-service
     restart: always
-    env_file: [.env.dev]
-    ports: ["8081:8080"]
+    env_file: [ .env.dev ]
+    ports: [ "8081:8080" ]
     depends_on:
-      eureka-service: {condition: service_healthy}
-    networks: [newtube-net]
+      eureka-service: { condition: service_healthy }
+    networks: [ newtube-net ]
     environment:
       - JAVA_OPTS=-Xms64m -Xmx192m -XX:+UseSerialGC -Xss256k -XX:TieredStopAtLevel=1 -XX:MinHeapFreeRatio=20 -XX:MaxHeapFreeRatio=40
     deploy:
       resources:
-        limits: {cpus: "0.15", memory: 220M}
+        limits: { cpus: "0.15", memory: 220M }
     logging: *default-logging
 
   video-service:
     build: ./videoMicroservice
     container_name: video-service
     restart: always
-    env_file: [.env.dev]
-    ports: ["8084:8080"]
+    env_file: [ .env.dev ]
+    ports: [ "8084:8080" ]
     depends_on:
-      mysql: {condition: service_healthy}
-      kafka: {condition: service_healthy}
-      eureka-service: {condition: service_healthy}
-    networks: [newtube-net]
+      mysql: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      eureka-service: { condition: service_healthy }
+    networks: [ newtube-net ]
     environment:
       - JAVA_OPTS=-Xms128m -Xmx256m -XX:+UseSerialGC -Xss256k -XX:TieredStopAtLevel=1 -XX:MinHeapFreeRatio=20 -XX:MaxHeapFreeRatio=40
     deploy:
       resources:
-        limits: {cpus: "0.30", memory: 350M}
+        limits: { cpus: "0.30", memory: 350M }
     logging: *default-logging
 
   encoder-service:
     build: ./encoderMicroservice
     container_name: encoder-service
     restart: always
-    env_file: [.env.dev]
-    ports: ["8083:8080"]
+    env_file: [ .env.dev ]
+    ports: [ "8083:8080" ]
     depends_on:
-      kafka: {condition: service_healthy}
-      eureka-service: {condition: service_healthy}
-    networks: [newtube-net]
+      kafka: { condition: service_healthy }
+      eureka-service: { condition: service_healthy }
+    networks: [ newtube-net ]
     environment:
       - JAVA_OPTS=-Xms128m -Xmx300m -XX:+UseSerialGC -Xss256k -XX:TieredStopAtLevel=1 -XX:MinHeapFreeRatio=20 -XX:MaxHeapFreeRatio=40
     deploy:
       resources:
-        limits: {cpus: "0.40", memory: 400M}
+        limits: { cpus: "0.40", memory: 400M }
     logging: *default-logging
 
   splitter-service:
     build: ./splitterMicroservice
     container_name: splitter-service
     restart: always
-    env_file: [.env.dev]
-    ports: ["8082:8080"]
+    env_file: [ .env.dev ]
+    ports: [ "8082:8080" ]
     depends_on:
-      kafka: {condition: service_healthy}
-      eureka-service: {condition: service_healthy}
-    networks: [newtube-net]
+      kafka: { condition: service_healthy }
+      eureka-service: { condition: service_healthy }
+    networks: [ newtube-net ]
     environment:
       - JAVA_OPTS=-Xms64m -Xmx192m -XX:+UseSerialGC -Xss256k -XX:TieredStopAtLevel=1 -XX:MinHeapFreeRatio=20 -XX:MaxHeapFreeRatio=40
     deploy:
       resources:
-        limits: {cpus: "0.15", memory: 220M}
+        limits: { cpus: "0.15", memory: 220M }
     logging: *default-logging
 
   watch-service:
     build: ./watchService
     container_name: watch-service
     restart: always
-    env_file: [.env.dev]
-    ports: ["8086:8080"]
+    env_file: [ .env.dev ]
+    ports: [ "8086:8080" ]
     depends_on:
-      eureka-service: {condition: service_healthy}
-    networks: [newtube-net]
+      eureka-service: { condition: service_healthy }
+    networks: [ newtube-net ]
     environment:
       - JAVA_OPTS=-Xms64m -Xmx192m -XX:+UseSerialGC -Xss256k -XX:TieredStopAtLevel=1 -XX:MinHeapFreeRatio=20 -XX:MaxHeapFreeRatio=40
     deploy:
       resources:
-        limits: {cpus: "0.15", memory: 220M}
+        limits: { cpus: "0.15", memory: 220M }
     logging: *default-logging
 
   recommendation-service:
     build: ./recommendationService
     container_name: recommendation-service
     restart: always
-    env_file: [.env.dev]
-    ports: ["8087:8080"]
+    env_file: [ .env.dev ]
+    ports: [ "8087:8080" ]
     depends_on:
-      eureka-service: {condition: service_healthy}
-    networks: [newtube-net]
+      eureka-service: { condition: service_healthy }
+    networks: [ newtube-net ]
     environment:
       - JAVA_OPTS=-Xms64m -Xmx192m -XX:+UseSerialGC -Xss256k -XX:TieredStopAtLevel=1 -XX:MinHeapFreeRatio=20 -XX:MaxHeapFreeRatio=40
     deploy:
       resources:
-        limits: {cpus: "0.15", memory: 220M}
+        limits: { cpus: "0.15", memory: 220M }
     logging: *default-logging
 
 volumes:

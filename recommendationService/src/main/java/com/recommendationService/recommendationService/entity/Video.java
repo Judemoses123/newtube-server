@@ -1,13 +1,13 @@
 package com.recommendationService.recommendationService.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
+
 @Entity
 @Table(name = "videos")
 @Getter
@@ -40,7 +40,12 @@ public class Video {
 
     private String uploadStatus;
 
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "video_tags",
+            joinColumns = @JoinColumn(name = "video_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id")
+    )
+    private Set<Tag> tags = new HashSet<>();
 
-
-    // ❗ No setters — read-only model
 }

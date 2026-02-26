@@ -1,6 +1,7 @@
 package com.encoderMicroservice.encoderMicroservice.services;
 
 import com.encoderMicroservice.encoderMicroservice.client.VideoClient;
+import com.encoderMicroservice.encoderMicroservice.dto.VideoProgressUpdate;
 import com.encoderMicroservice.encoderMicroservice.dto.VideoResolutionDto;
 import com.encoderMicroservice.encoderMicroservice.dto.VideoSplitRequest;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -62,23 +63,6 @@ public class EncoderService {
                     int width = Integer.parseInt(metaData.get("width"));
                     int height = Integer.parseInt(metaData.get("height"));
 
-                    // Create VideoDto for Kafka message
-//                    ChunkDto chunkDto= new ChunkDto(videoId, chunkId, videoBytes, height, width, resolution, duration);
-//                    String json = objectMapper.writeValueAsString(chunkDto);
-
-                    // Send the video chunk to Kafka
-//                    ProducerRecord<String, String> producerRecord = new ProducerRecord<>("video", "video", json);
-//                    Future<RecordMetadata> future = kafkaProducer.send(producerRecord);
-//                    try {
-//                        RecordMetadata recordMetadata = future.get();
-//                        if (recordMetadata != null) {
-//                            System.out.println("Video chunk sent to Kafka successfully.");
-//                        } else {
-//                            System.out.println("Failed to send video chunk to Kafka.");
-//                        }
-//                    } catch (Exception e) {
-//                        e.printStackTrace();
-//                    }
                 }
             }
             File[] m3u8File = outputDir.toFile().listFiles((dir, name) -> name.endsWith(".m3u8"));
@@ -91,19 +75,6 @@ public class EncoderService {
                 formData.add("videoFile", new FileSystemResource(videoFile));
                 formData.add("resolution", resolution);
 
-//                Map<String, Object> response = webClient.post()
-//                        .uri("http://localhost:8084/video/putVideoUrl")
-//                        .contentType(MediaType.MULTIPART_FORM_DATA) // send as multipart
-//                        .body(BodyInserters.fromMultipartData(formData))
-//                        .retrieve()
-//                        .bodyToMono(Map.class)
-//                        .block();
-
-//                if ("success".equals(response.get("status"))) {
-//                    System.out.println("Video m3u8 sent successfully.");
-//                } else {
-//                    System.out.println("Failed to send video m3u8.");
-//                }
             }
 
         } catch (Exception e) {
@@ -175,7 +146,7 @@ public class EncoderService {
                     "ffmpeg",
                     "-y",
                     "-i", inputFile.toString(),
-                    "-vf", "scale=-2:" + resolution,
+                    "-vf", "scale=-2:" + resolution,   // -2 = keep aspect ratio, never upscale
                     "-c:v", "libx264",
                     "-preset", "veryfast",
                     "-crf", "23",
@@ -184,26 +155,31 @@ public class EncoderService {
                     outputFile.toString()
             );
 
-            processBuilder.inheritIO();
+            // Capture output for debugging instead of inheritIO()
+            processBuilder.redirectErrorStream(true);
             Process process = processBuilder.start();
+
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    System.out.println("[ffmpeg " + resolution + "p] " + line);
+                }
+            }
+
             int exitCode = process.waitFor();
 
-            if (exitCode == 0) {
+            if (exitCode == 0 && Files.exists(outputFile) && Files.size(outputFile) > 0) {
                 System.out.println("✅ Encoded " + resolution + "p successfully: " + outputFile);
                 return outputFile;
             } else {
-                System.err.println("❌ Error encoding " + resolution + "p video for ID: " + videoId);
-                try (BufferedReader err = new BufferedReader(new InputStreamReader(process.getErrorStream()))) {
-                    err.lines().forEach(System.err::println);
-                    return null;
-                }
+                System.err.println("❌ ffmpeg exited with code " + exitCode + " for " + resolution + "p");
+                return null;
             }
+
         } catch (Exception e) {
             e.printStackTrace();
-            System.err.println("⚠️ Encoding failed for videoId: " + videoId + ", resolution: " + resolution);
             return null;
         }
-
     }
 
     public String uploadToS3(Path localPath, Long videoId, int resolution) {
@@ -262,65 +238,68 @@ public class EncoderService {
     }
 
     public Boolean processVideo(String s3Key, Long videoId) {
+        System.out.println("🎬 Encoder received video " + videoId + " → Setting progress 20%");
+        videoClient.uploadProgressStatus(videoId, new VideoProgressUpdate(20));
+
         String localPath = downloadFile(s3Key, videoId);
-        if (localPath == null) {
-            System.err.println("❌ Failed to download file from S3 for videoId: " + videoId);
-            return false;
-        }
+        if (localPath == null) return false;
 
         Path sourcePath = Path.of(localPath);
         Map<String, String> metaData = extractMetadata(localPath);
-        System.out.println(metaData);
 
-        int height = (int) Double.parseDouble(metaData.get("height").trim());
-        int[] resolutions = {1080, 720, 360};
+        if (metaData == null || metaData.get("height") == null) {
+            System.err.println("❌ Failed to extract metadata");
+            return false;
+        }
+
+        int sourceHeight = (int) Double.parseDouble(metaData.get("height").trim());
+        int[] possibleResolutions = {1080, 720, 360};
+
+        // Only encode resolutions <= source height
+        List<Integer> targetResolutions = Arrays.stream(possibleResolutions)
+                .filter(res -> res <= sourceHeight)
+                .boxed()
+                .toList();
+
+        System.out.println("📏 Source height: " + sourceHeight + "p → Encoding resolutions: " + targetResolutions);
 
         try {
-            for (int resolution : resolutions) {
-                if (resolution <= height) {
-                    System.out.println("🎞️ Encoding at " + resolution + "p...");
-                    Path localEncodedPath = null;
+            for (int i = 0; i < targetResolutions.size(); i++) {
+                int resolution = targetResolutions.get(i);
 
-                    VideoResolutionDto resolutionDto = new VideoResolutionDto();
-                    resolutionDto.setVideoId(videoId);
-                    resolutionDto.setResolution(resolution);
+                // Calculate smooth progress (20% → 80%)
+                int currentPercentage = 20 + (int) ((i + 1) * (60.0 / targetResolutions.size()));
 
-                    System.out.println(resolutionDto);
+                System.out.println("🎞️ Encoding " + resolution + "p...");
 
-                    videoClient.initiateVideoResolution(resolutionDto);
+                Path localEncodedPath = encodeToMp4(sourcePath, resolution, videoId);
 
-                    try {
-                        localEncodedPath = encodeToMp4(sourcePath, resolution, videoId);
-                        String s3UploadKey = uploadToS3(localEncodedPath, videoId, resolution);
-
-                        if (s3UploadKey != null) {
-                            pushToKafka(s3UploadKey, videoId, resolution);
-                            System.out.println("✅ Uploaded and pushed " + resolution + "p successfully.");
-                        }
-
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        System.err.println("❌ Skipping " + resolution + "p due to error: " + e.getMessage());
-                    } finally {
-                        // Delete encoded temp file even if upload/push fails
-                        if (localEncodedPath != null) {
-                            try {
-                                Files.deleteIfExists(localEncodedPath);
-                                System.out.println("🧹 Deleted encoded temp file: " + localEncodedPath);
-                            } catch (IOException ioe) {
-                                System.err.println("⚠️ Failed to delete encoded file: " + localEncodedPath);
-                            }
-                        }
-                    }
+                if (localEncodedPath == null) {
+                    System.err.println("⚠️ Skipping " + resolution + "p - encoding failed");
+                    continue;   // ← Important: don't crash the whole process
                 }
+
+                String s3UploadKey = uploadToS3(localEncodedPath, videoId, resolution);
+
+                if (s3UploadKey != null) {
+                    pushToKafka(s3UploadKey, videoId, resolution);
+                    System.out.println("✅ " + resolution + "p done → Setting progress " + currentPercentage + "%");
+                    videoClient.uploadProgressStatus(videoId, new VideoProgressUpdate(currentPercentage));
+                }
+
+                // Clean up encoded file
+                Files.deleteIfExists(localEncodedPath);
             }
+
+            System.out.println("🏁 Encoding finished → Setting progress 80%");
+            videoClient.uploadProgressStatus(videoId, new VideoProgressUpdate(80));
+
+        } catch (Exception e) {
+            e.printStackTrace();
         } finally {
-            // Delete the source file only after all encodings
             try {
                 Files.deleteIfExists(sourcePath);
-                System.out.println("🧹 Deleted source temp file: " + sourcePath);
-            } catch (IOException e) {
-                System.err.println("⚠️ Failed to delete source file: " + sourcePath);
+            } catch (IOException ignored) {
             }
         }
 

@@ -16,14 +16,11 @@ public interface VideoRepository extends JpaRepository<Video, Long> {
                 SELECT v FROM Video v
                 WHERE v.uploadStatus = 'READY'
                   AND v.visibility = 'PUBLIC'
+                  AND v.userId = :userId
                   AND v.id <> :videoId
                 ORDER BY v.viewCount DESC, v.uploadedAt DESC
             """)
-    List<Video> findMoreFromUser(
-            @Param("userId") Long userId,
-            @Param("videoId") Long videoId,
-            Pageable pageable
-    );
+    List<Video> findMoreFromUser(@Param("userId") Long userId, @Param("videoId") Long videoId, Pageable pageable);
 
     // Trending / fallback
     @Query("""
@@ -33,4 +30,18 @@ public interface VideoRepository extends JpaRepository<Video, Long> {
                 ORDER BY v.viewCount DESC, v.uploadedAt DESC
             """)
     List<Video> findTrending(Pageable pageable);
+
+    // Trending with optional tag filter
+    @Query("""
+        SELECT DISTINCT v 
+        FROM Video v 
+        LEFT JOIN v.tags t
+        WHERE v.uploadStatus = 'READY'
+          AND v.visibility = 'PUBLIC'
+          AND (:tags IS NULL OR t.name IN :tags)
+        ORDER BY v.viewCount DESC, v.uploadedAt DESC
+        """)
+    List<Video> findTrendingByTags(
+            @Param("tags") List<String> tags,
+            Pageable pageable);
 }

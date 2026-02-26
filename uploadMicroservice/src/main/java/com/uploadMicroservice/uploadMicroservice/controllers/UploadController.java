@@ -17,7 +17,6 @@ import java.util.Map;
 public class UploadController {
     final UploadService uploadService;
 
-
     public UploadController(UploadService uploadService) {
         this.uploadService = uploadService;
     }
@@ -28,17 +27,6 @@ public class UploadController {
             @CookieValue("token") String token
     ) {
         return uploadService.createUploadSession(uploadSessionDto, token);
-    }
-
-
-    @PutMapping("/initiate/{uploadId}/chunk")
-    public ResponseEntity<?> uploadChunk() {
-        return ResponseEntity.ok("HI 2");
-    }
-
-    @GetMapping("/initiate/{uploadId}/status")
-    public ResponseEntity<?> getChunkStatus() {
-        return ResponseEntity.ok("HI 3");
     }
 
     @PostMapping("/complete")
@@ -74,57 +62,12 @@ public class UploadController {
         }
     }
 
-
     @PostMapping
     public Map<String, Object> uploadVideo(
             @RequestParam("video") MultipartFile videoFile,
             @RequestParam("title") String title, @RequestParam("description") String description,
             @RequestParam("visibility") String visibility, @CookieValue(value = "token") String token) {
         try {
-
-//            UserDto user = webClient.get().uri("http://localhost:8085/auth/getUser").cookie("token", token).retrieve()
-//                    .bodyToMono(UserDto.class).block();
-//            System.out.println(user);
-
-//            int userId = user.getUserId();
-//            if (user.getUserId() == 0) {
-//                Map<String, Object> response = new HashMap<>();
-//                response.put("status", "failed");
-//                response.put("message", "Failed to upload video1");
-//                return response;
-//            }
-//            Video video = new Video(userId, title, description, visibility);
-//
-//            Map<String, Object> response = webClient.post().uri("http://localhost:8084/video/upload")
-//                    .body(BodyInserters.fromValue(video)).retrieve().bodyToMono(Map.class).block();
-//
-//            if (response.get("status").equals("success")) {
-//                int videoId = (int) response.get("videoId");
-//
-//                // Use absolute path relative to your project
-//                String basePath = "D:/java/newtube-server-master/uploads" + userId + "/video_" + videoId;
-//                ;
-//                File uploadsDir = new File(basePath);
-//                if (!uploadsDir.exists()) {
-//                    uploadsDir.mkdirs();
-//                }
-//
-//                File videoUploadFile = new File(uploadsDir, "video_" + videoId + ".mp4");
-//                videoFile.transferTo(videoUploadFile);
-//
-//                // Pass absolute path
-//                String s3Url = VideoService.uploadVideoToS3(videoId, videoUploadFile, 1080);
-//                System.out.println(s3Url);
-//                // cleanup if you want
-//                // videoUploadFile.delete();
-//
-//                return response;
-//            } else {
-//                response.put("status", "failed");
-//                response.put("message", "Failed to upload video2");
-//                System.out.println("Failed to save video to DB");
-//                return response;
-//            }
             Map<String, Object> response = new HashMap<>();
             response.put("status", "success");
             response.put("message", "Response Mocked");
