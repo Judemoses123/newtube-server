@@ -65,4 +65,5 @@ public class AuthController {
     public ResponseEntity<?> getUser(@PathVariable Long userId) {
         return authService.findUserById(userId);
     }
+
 }
