@@ -92,7 +92,7 @@ services:
         limits: { cpus: "0.10", memory: 100M }
 
   eureka-service:
-    build: ./eureka-service
+    image: judemoses123/eureka-service:latest
     container_name: eureka-service
     restart: always
     env_file: [ .env.dev ]
@@ -112,9 +112,7 @@ services:
 
   gateway-service:
     #    image: judemoses123/gateway-service:latest
-    build:
-      context: ./gatewayMicroservice
-      dockerfile: Dockerfile
+    image: judemoses123/gateway-service:latest
     container_name: gateway-service
     restart: always
     env_file: [ .env.dev ]
@@ -146,8 +144,7 @@ services:
     logging: *default-logging
 
   upload-service:
-    #    image: judemoses123/upload-service:latest
-    build: ./uploadMicroservice
+    image: judemoses123/upload-service:latest
     container_name: upload-service
     restart: always
     env_file: [ .env.dev ]
@@ -163,7 +160,7 @@ services:
     logging: *default-logging
 
   video-service:
-    build: ./videoMicroservice
+    image: judemoses123/video-service:latest
     container_name: video-service
     restart: always
     env_file: [ .env.dev ]
@@ -181,7 +178,7 @@ services:
     logging: *default-logging
 
   encoder-service:
-    build: ./encoderMicroservice
+    image: judemoses123/encoder-service:latest
     container_name: encoder-service
     restart: always
     env_file: [ .env.dev ]
@@ -198,7 +195,7 @@ services:
     logging: *default-logging
 
   splitter-service:
-    build: ./splitterMicroservice
+    image: judemoses123/splitter-service:latest
     container_name: splitter-service
     restart: always
     env_file: [ .env.dev ]
@@ -215,7 +212,7 @@ services:
     logging: *default-logging
 
   watch-service:
-    build: ./watchService
+    image: judemoses123/watch-service:latest
     container_name: watch-service
     restart: always
     env_file: [ .env.dev ]
@@ -231,7 +228,7 @@ services:
     logging: *default-logging
 
   recommendation-service:
-    build: ./recommendationService
+    image: judemoses123/recommendation-service:latest
     container_name: recommendation-service
     restart: always
     env_file: [ .env.dev ]
