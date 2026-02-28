@@ -233,9 +233,11 @@ public class VideoController {
         response.setVideoId(video.getId());
         response.setTitle(video.getTitle());
         response.setDescription(video.getDescription());
+        response.setVisibility(video.getVisibility());
         response.setHlsUrl(hlsMasterUrl);
 
-        response.setChannelName(video.getChannelName()); // temp
+        response.setUserId(video.getUserId());
+        response.setChannelName(video.getChannelName());
         response.setChannelPictureUrl(video.getChannelPictureUrl());
 
         response.setViewCount(video.getViewCount());

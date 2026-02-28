@@ -7,7 +7,9 @@ import com.watchService.watchService.entity.Video;
 import com.watchService.watchService.entity.WatchSession;
 import com.watchService.watchService.repository.VideoRepository;
 import com.watchService.watchService.repository.WatchSessionRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -28,12 +30,21 @@ public class WatchService {
         this.userClient = userClient;
     }
 
-    public WatchVideoResponseDto getVideoForWatch(Long videoId) {
+    public WatchVideoResponseDto getVideoForWatch(Long videoId, String token) {
 
-        // Single responsibility: delegate to video-service
         WatchVideoResponseDto video = videoClient.getWatchData(videoId);
 
-        // Optional: map to a frontend-safe DTO if you want isolation
+        String visibility = video.getVisibility();
+        if (visibility.equals("PRIVATE")) {
+            if (token == null) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "This video is private. Sign in to watch.");
+            }
+            UserDto user = userClient.getCurrentUser(token);
+            if (!user.getUserId().equals(video.getUserId())) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not authorized to watch this video.");
+            }
+        }
+
         WatchVideoResponseDto response = new WatchVideoResponseDto();
 
 

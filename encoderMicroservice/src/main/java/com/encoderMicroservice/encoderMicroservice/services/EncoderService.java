@@ -2,33 +2,30 @@ package com.encoderMicroservice.encoderMicroservice.services;
 
 import com.encoderMicroservice.encoderMicroservice.client.VideoClient;
 import com.encoderMicroservice.encoderMicroservice.dto.VideoProgressUpdate;
-import com.encoderMicroservice.encoderMicroservice.dto.VideoResolutionDto;
 import com.encoderMicroservice.encoderMicroservice.dto.VideoSplitRequest;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.kafka.clients.producer.KafkaProducer;
-import org.apache.kafka.clients.producer.ProducerRecord;
-import org.apache.kafka.clients.producer.RecordMetadata;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.http.MediaType;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
+import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.core.sync.ResponseTransformer;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
-import java.io.*;
-import java.lang.reflect.Field;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 @Service
 public class EncoderService {
+
     private final KafkaTemplate<String, String> kafkaTemplate;
     private final ObjectMapper objectMapper;
     private final S3Client s3Client;
@@ -46,264 +43,196 @@ public class EncoderService {
         this.videoClient = videoClient;
     }
 
-    public void sendChunksToKafka(Path outputDir, int videoId, int resolution, Map<String, String> metaData) throws IOException {
+    private String downloadFile(String s3Key, Long videoId) {
         try {
-            System.out.println(videoId + " " + resolution);
-            File[] chunkFiles = outputDir.toFile().listFiles((dir, name) -> name.endsWith(".ts"));
-            int chunkId = 0;
-            if (chunkFiles != null) {
+            Path tempDir = Files.createTempDirectory("enc_dl_" + videoId);
+            Path localPath = tempDir.resolve("input.mp4");
 
-                while (chunkId < chunkFiles.length) {
-                    Path path = outputDir.resolve(String.format("video_%d_chunk_%03d.ts", videoId, chunkId));
-                    System.out.println(path.toString());
-                    System.out.println(Files.exists(path));
-                    chunkId++;
-                    byte[] videoBytes = Files.readAllBytes(path);
-                    String duration = metaData.get("duration");
-                    int width = Integer.parseInt(metaData.get("width"));
-                    int height = Integer.parseInt(metaData.get("height"));
+            s3Client.getObject(
+                    GetObjectRequest.builder().bucket("newtube-videos").key(s3Key).build(),
+                    ResponseTransformer.toFile(localPath)
+            );
 
-                }
-            }
-            File[] m3u8File = outputDir.toFile().listFiles((dir, name) -> name.endsWith(".m3u8"));
-            System.out.println(m3u8File.length);
-            if (m3u8File.length == 1) {
-                File videoFile = m3u8File[0];
+            return localPath.toString();
 
-                MultiValueMap<String, Object> formData = new LinkedMultiValueMap<>();
-                formData.add("videoId", videoId);
-                formData.add("videoFile", new FileSystemResource(videoFile));
-                formData.add("resolution", resolution);
-
-            }
-
-        } catch (Exception e) {
-            System.out.println("Error sending chunks to Kafka: " + e.getMessage());
+        } catch (IOException e) {
+            throw new RuntimeException("Download failed", e);
         }
     }
 
-    public String downloadFile(String s3Key, Long videoId) {
+    private Map<String, String> extractMetadata(String videoPath) {
+        Map<String, String> meta = new HashMap<>();
         try {
-            // Use system temp directory (resolves to C:\Users\<user>\AppData\Local\Temp on Windows)
-            Path baseDir = Paths.get(System.getProperty("java.io.tmpdir"), "encoder", "downloads");
-            Files.createDirectories(baseDir);
-
-            // Create unique file name (based on video ID + timestamp)
-            String fileName = String.format("input_%d.mp4", videoId);
-            Path localFilePath = baseDir.resolve(fileName);
-
-            // Build S3 request
-            GetObjectRequest getObjectRequest = GetObjectRequest.builder()
-                    .bucket("newtube-videos")
-                    .key(s3Key)
-                    .build();
-
-            // Download file
-            s3Client.getObject(getObjectRequest, ResponseTransformer.toFile(localFilePath));
-
-            System.out.println("✅ File downloaded: " + localFilePath.toAbsolutePath());
-            return localFilePath.toString();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("❌ Failed to download file from S3: " + e.getMessage(), e);
-        }
-    }
-
-    public Map<String, String> extractMetadata(String videoFilePath) {
-        Map<String, String> metadata = new HashMap<>();
-        try {
-            ProcessBuilder processBuilder = new ProcessBuilder(
-                    "ffprobe",
-                    "-v", "error",
-                    "-select_streams", "v:0",
+            Process p = new ProcessBuilder("ffprobe", "-v", "error", "-select_streams", "v:0",
                     "-show_entries", "stream=width,height,duration",
-                    "-of", "default=noprint_wrappers=1:nokey=1",
-                    videoFilePath
-            );
-            Process process = processBuilder.start();
+                    "-of", "default=nw=1:nk=1", videoPath).start();
 
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-                metadata.put("width", reader.readLine());
-                metadata.put("height", reader.readLine());
-                metadata.put("duration", reader.readLine());
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
+                meta.put("width", r.readLine().trim());
+                meta.put("height", r.readLine().trim());
+                meta.put("duration", r.readLine().trim());
             }
-            return metadata;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
 
-    public Path encodeToMp4(Path inputFile, int resolution, Long videoId) {
-        try {
-            Path outputDir = Paths.get(System.getProperty("java.io.tmpdir"), "encoder", videoId.toString());
-            Files.createDirectories(outputDir);
-
-            Path outputFile = outputDir.resolve("output_" + resolution + "p.mp4");
-
-            ProcessBuilder processBuilder = new ProcessBuilder(
-                    "ffmpeg",
-                    "-y",
-                    "-i", inputFile.toString(),
-                    "-vf", "scale=-2:" + resolution,   // -2 = keep aspect ratio, never upscale
-                    "-c:v", "libx264",
-                    "-preset", "veryfast",
-                    "-crf", "23",
-                    "-c:a", "aac",
-                    "-b:a", "128k",
-                    outputFile.toString()
-            );
-
-            // Capture output for debugging instead of inheritIO()
-            processBuilder.redirectErrorStream(true);
-            Process process = processBuilder.start();
-
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    System.out.println("[ffmpeg " + resolution + "p] " + line);
+            // Add error drain
+            try (BufferedReader err = new BufferedReader(new InputStreamReader(p.getErrorStream()))) {
+                String errLine;
+                while ((errLine = err.readLine()) != null) {
+                    System.err.println("[ffprobe ERR] " + errLine);
                 }
             }
 
-            int exitCode = process.waitFor();
+            if (p.waitFor() != 0) throw new RuntimeException("ffprobe error");
 
-            if (exitCode == 0 && Files.exists(outputFile) && Files.size(outputFile) > 0) {
-                System.out.println("✅ Encoded " + resolution + "p successfully: " + outputFile);
-                return outputFile;
-            } else {
-                System.err.println("❌ ffmpeg exited with code " + exitCode + " for " + resolution + "p");
-                return null;
-            }
+            return meta;
 
         } catch (Exception e) {
-            e.printStackTrace();
-            return null;
+            throw new RuntimeException("Metadata extraction failed", e);
         }
     }
 
-    public String uploadToS3(Path localPath, Long videoId, int resolution) {
-        String bucketName = "newtube-videos";
+    private Path encodeToMp4(String inputPath, int resolution, Long videoId) {
+        try {
+            Path tempDir = Files.createTempDirectory("enc_out_" + videoId + "_" + resolution);
+            Path outputPath = tempDir.resolve(resolution + "p.mp4");
+
+            ProcessBuilder pb = new ProcessBuilder(
+                    "ffmpeg", "-y", "-i", inputPath,
+                    "-vf", "scale=-2:" + resolution,
+                    "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25",  // Faster preset, higher CRF for speed/lower quality trade-off
+                    "-c:a", "aac", "-b:a", "96k",  // Lower audio bitrate
+                    "-threads", "1",  // Limit to 1 thread to avoid CPU overload
+                    outputPath.toString()
+            );
+            Process p = pb.start();
+
+            // Drain stdout async
+            Thread outDrain = new Thread(() -> {
+                try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
+                    while (r.readLine() != null) {}
+                } catch (IOException ignored) {}
+            });
+            outDrain.start();
+
+            // Drain stderr and log errors
+            StringBuilder errLog = new StringBuilder();
+            try (BufferedReader err = new BufferedReader(new InputStreamReader(p.getErrorStream()))) {
+                String line;
+                while ((line = err.readLine()) != null) {
+                    errLog.append(line).append("\n");
+                }
+            }
+
+            int exit = p.waitFor();
+            outDrain.join();
+
+            if (exit != 0) {
+                System.err.println("[FFmpeg ERR " + resolution + "p] " + errLog.toString());
+                throw new RuntimeException("FFmpeg failed (code " + exit + ")");
+            }
+
+            if (!Files.exists(outputPath) || Files.size(outputPath) == 0) {
+                throw new RuntimeException("Output file invalid");
+            }
+
+            return outputPath;
+
+        } catch (Exception e) {
+            throw new RuntimeException("Encoding failed for " + resolution + "p", e);
+        }
+    }
+
+    private String uploadToS3(Path localPath, Long videoId, int resolution) {
         String key = String.format("videos/%d/encoded/%dp/output.mp4", videoId, resolution);
 
         try {
-            PutObjectRequest putObjectRequest = PutObjectRequest.builder()
-                    .bucket(bucketName)
-                    .key(key)
-                    .contentType("video/mp4")
-                    .build();
-
-            s3Client.putObject(putObjectRequest, localPath);
-            System.out.println("Uploaded to S3: " + key);
+            s3Client.putObject(
+                    PutObjectRequest.builder().bucket("newtube-videos").key(key).contentType("video/mp4").build(),
+                    RequestBody.fromFile(localPath)
+            );
             return key;
 
         } catch (Exception e) {
-            System.err.println("Failed to upload to S3: " + e.getMessage());
-            return null;
+            throw new RuntimeException("S3 upload failed", e);
         }
     }
 
-    public void pushToKafka(String s3Key, Long videoId, int resolution) {
-        String topicName = "video-split-topic";
-        String bucketName = "newtube-videos";
-
+    private void pushToKafka(String s3Key, Long videoId, int resolution) {
         try {
-            // Build DTO
-            VideoSplitRequest splitRequest = VideoSplitRequest.builder()
-                    .videoId(videoId)
-                    .s3Key(s3Key)
-                    .bucketName(bucketName)
-                    .resolution(resolution)
-                    .createdAt(java.time.LocalDateTime.now())
-                    .build();
+            VideoSplitRequest req = new VideoSplitRequest();
+            req.setVideoId(videoId);
+            req.setS3Key(s3Key);
+            req.setBucketName("newtube-videos");
+            req.setResolution(resolution);
+            req.setCreatedAt(LocalDateTime.now());
 
-            // Convert to JSON
-            String json = objectMapper.writeValueAsString(splitRequest);
-
-            kafkaTemplate.send(topicName, String.valueOf(videoId), json)
-                    .whenComplete((result, ex) -> {
-                        if (ex != null) {
-                            System.err.println("❌ Kafka send failed: " + ex.getMessage());
-                        } else {
-                            System.out.println("📦 Pushed to Kafka topic " + topicName +
-                                    " offset " + result.getRecordMetadata().offset());
-                        }
-                    });
-
+            kafkaTemplate.send("video-split-topic", videoId.toString(), objectMapper.writeValueAsString(req));
 
         } catch (Exception e) {
-            System.err.printf("❌ Failed to push video [%d] to Kafka for splitter: %s%n", videoId, e.getMessage());
-            e.printStackTrace();
+            throw new RuntimeException("Kafka failed", e);
         }
     }
 
     public Boolean processVideo(String s3Key, Long videoId) {
-        System.out.println("🎬 Encoder received video " + videoId + " → Setting progress 20%");
         videoClient.uploadProgressStatus(videoId, new VideoProgressUpdate(20));
 
-        String localPath = downloadFile(s3Key, videoId);
-        if (localPath == null) return false;
+        String inputStr = downloadFile(s3Key, videoId);
+        Path inputPath = Paths.get(inputStr);
+        Path inputDir = inputPath.getParent();
 
-        Path sourcePath = Path.of(localPath);
-        Map<String, String> metaData = extractMetadata(localPath);
-
-        if (metaData == null || metaData.get("height") == null) {
-            System.err.println("❌ Failed to extract metadata");
+        Map<String, String> meta = extractMetadata(inputStr);
+        if (meta == null || meta.get("height") == null) {
+            cleanup(inputDir);
             return false;
         }
 
-        int sourceHeight = (int) Double.parseDouble(metaData.get("height").trim());
-        int[] possibleResolutions = {1080, 720, 360};
-
-        // Only encode resolutions <= source height
-        List<Integer> targetResolutions = Arrays.stream(possibleResolutions)
-                .filter(res -> res <= sourceHeight)
+        int srcHeight = Integer.parseInt(meta.get("height").trim());
+        List<Integer> resList = Arrays.stream(new int[]{1080, 720, 360})
+                .filter(r -> r <= srcHeight)
                 .boxed()
-                .toList();
+                .collect(Collectors.toList());
 
-        System.out.println("📏 Source height: " + sourceHeight + "p → Encoding resolutions: " + targetResolutions);
+        AtomicInteger done = new AtomicInteger(0);
+        boolean success = false;
 
-        try {
-            for (int i = 0; i < targetResolutions.size(); i++) {
-                int resolution = targetResolutions.get(i);
-
-                // Calculate smooth progress (20% → 80%)
-                int currentPercentage = 20 + (int) ((i + 1) * (60.0 / targetResolutions.size()));
-
-                System.out.println("🎞️ Encoding " + resolution + "p...");
-
-                Path localEncodedPath = encodeToMp4(sourcePath, resolution, videoId);
-
-                if (localEncodedPath == null) {
-                    System.err.println("⚠️ Skipping " + resolution + "p - encoding failed");
-                    continue;   // ← Important: don't crash the whole process
-                }
-
-                String s3UploadKey = uploadToS3(localEncodedPath, videoId, resolution);
-
-                if (s3UploadKey != null) {
-                    pushToKafka(s3UploadKey, videoId, resolution);
-                    System.out.println("✅ " + resolution + "p done → Setting progress " + currentPercentage + "%");
-                    videoClient.uploadProgressStatus(videoId, new VideoProgressUpdate(currentPercentage));
-                }
-
-                // Clean up encoded file
-                Files.deleteIfExists(localEncodedPath);
-            }
-
-            System.out.println("🏁 Encoding finished → Setting progress 80%");
-            videoClient.uploadProgressStatus(videoId, new VideoProgressUpdate(80));
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
+        // Sequential encoding to avoid resource overload
+        for (int res : resList) {
             try {
-                Files.deleteIfExists(sourcePath);
-            } catch (IOException ignored) {
+                Path encodedPath = encodeToMp4(inputStr, res, videoId);
+                Path outputDir = encodedPath.getParent();
+
+                String uploadKey = uploadToS3(encodedPath, videoId, res);
+                if (uploadKey != null) {
+                    pushToKafka(uploadKey, videoId, res);
+                    success = true;
+                }
+
+                int count = done.incrementAndGet();
+                int prog = 20 + (int) (60.0 * count / resList.size());
+                videoClient.uploadProgressStatus(videoId, new VideoProgressUpdate(prog));
+
+                cleanup(outputDir);  // Cleanup immediately
+
+            } catch (Exception e) {
+                System.err.println("Failed res " + res + ": " + e.getMessage());
             }
         }
 
-        return true;
+        videoClient.uploadProgressStatus(videoId, new VideoProgressUpdate(80));
+
+        cleanup(inputDir);
+        return success;
     }
 
+    private void cleanupFile(Path path) {
+        try { if (path != null) Files.deleteIfExists(path); } catch (IOException ignored) {}
+    }
+
+    private void cleanup(Path dir) {
+        if (dir == null) return;
+        try {
+            Files.walk(dir)
+                    .sorted(Comparator.reverseOrder())
+                    .forEach(this::cleanupFile);
+        } catch (IOException ignored) {}
+    }
 }

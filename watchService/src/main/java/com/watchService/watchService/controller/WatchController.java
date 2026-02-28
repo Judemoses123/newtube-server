@@ -19,8 +19,8 @@ public class WatchController {
     }
 
     @GetMapping("/{videoId}")
-    public WatchVideoResponseDto getVideo(@PathVariable Long videoId) {
-        return watchService.getVideoForWatch(videoId);
+    public WatchVideoResponseDto getVideo(@PathVariable Long videoId, @CookieValue(value = "token", required = false) String token) {
+        return watchService.getVideoForWatch(videoId, token);
     }
 
     @PostMapping("/{videoId}/view")
@@ -28,7 +28,7 @@ public class WatchController {
     }
 
     @PostMapping("/{videoId}/resume")
-    public WatchSessionDto resumeVideo(@PathVariable Long videoId, @CookieValue("token") String token) {
+    public WatchSessionDto resumeVideo(@PathVariable Long videoId, @CookieValue(value = "token", required = false) String token) {
         return watchService.resumeWatch(videoId, token);
     }
 
@@ -48,13 +48,12 @@ public class WatchController {
     }
 
     @GetMapping("/history")
-    public List<WatchSessionDto> getHistory(@CookieValue("token") String token) {
+    public List<WatchSessionDto> getHistory(@CookieValue(value = "token", required = false) String token) {
         return watchService.getHistory(token);
     }
 
     @GetMapping("/continue")
-    public List<ContinueWatchingVideoDto> getContinue(@CookieValue("token") String token) {
+    public List<ContinueWatchingVideoDto> getContinue(@CookieValue(value = "token", required = false) String token) {
         return watchService.getContinue(token);
     }
 }
-

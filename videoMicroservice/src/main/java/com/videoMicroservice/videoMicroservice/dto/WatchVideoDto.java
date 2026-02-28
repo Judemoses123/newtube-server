@@ -13,9 +13,11 @@ public class WatchVideoDto {
     private Long videoId;
     private String title;
     private String description;
+    private String visibility;
 
     private String hlsUrl;
 
+    private Long userId;
     private String channelName;
     private String channelPictureUrl;
 

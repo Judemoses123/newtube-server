@@ -13,16 +13,17 @@ public class WatchVideoResponseDto {
     private Long videoId;
     private String title;
     private String description;
+    private String visibility;
 
     private String hlsUrl;
 
+    private Long userId;
     private String channelName;
     private String channelPictureUrl;
 
     private Long viewCount;
     private LocalDateTime uploadedAt;
 
-    // 🔥 playback contract (passthrough from Video Service)
     private List<Integer> availableResolutions;
     private String defaultQuality; // "AUTO"
 }

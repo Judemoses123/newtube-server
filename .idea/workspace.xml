@@ -9,12 +9,13 @@
   <component name="ChangeListManager">
     <list default="true" id="7683e778-fe53-4c74-8425-b303ea8f61fc" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/gatewayMicroservice/src/main/java/gatewayMicroservice/gatewayMicroservice/configuration/WebConfig.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/gatewayMicroservice/src/main/java/gatewayMicroservice/gatewayMicroservice/filter/JwtAuthFilter.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/gatewayMicroservice/src/main/java/gatewayMicroservice/gatewayMicroservice/utils/JwtUtil.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/uploads/video_42.mp4" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/uploads/video_43.mp4" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/userMicroservice/src/main/java/com/userMicroservice/userMicroservice/controllers/AuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/userMicroservice/src/main/java/com/userMicroservice/userMicroservice/controllers/AuthController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/encoderMicroservice/src/main/java/com/encoderMicroservice/encoderMicroservice/services/EncoderService.java" beforeDir="false" afterPath="$PROJECT_DIR$/encoderMicroservice/src/main/java/com/encoderMicroservice/encoderMicroservice/services/EncoderService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/controllers/VideoController.java" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/controllers/VideoController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/dto/WatchVideoDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/videoMicroservice/src/main/java/com/videoMicroservice/videoMicroservice/dto/WatchVideoDto.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/watchService/src/main/java/com/watchService/watchService/controller/WatchController.java" beforeDir="false" afterPath="$PROJECT_DIR$/watchService/src/main/java/com/watchService/watchService/controller/WatchController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/watchService/src/main/java/com/watchService/watchService/dto/WatchVideoResponseDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/watchService/src/main/java/com/watchService/watchService/dto/WatchVideoResponseDto.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/watchService/src/main/java/com/watchService/watchService/entity/Video.java" beforeDir="false" afterPath="$PROJECT_DIR$/watchService/src/main/java/com/watchService/watchService/entity/Video.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/watchService/src/main/java/com/watchService/watchService/service/WatchService.java" beforeDir="false" afterPath="$PROJECT_DIR$/watchService/src/main/java/com/watchService/watchService/service/WatchService.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

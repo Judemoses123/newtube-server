@@ -20,6 +20,7 @@ public class Video {
     private String title;
     private String thumbnailUrl;
     private Long viewCount;
+    private String visibility;
     private LocalDateTime uploadedAt;
 
     private Long userId;
