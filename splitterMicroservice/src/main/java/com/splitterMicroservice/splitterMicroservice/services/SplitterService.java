@@ -4,40 +4,60 @@ import com.splitterMicroservice.splitterMicroservice.client.VideoClient;
 import com.splitterMicroservice.splitterMicroservice.dto.VideoProgressUpdate;
 import com.splitterMicroservice.splitterMicroservice.dto.VideoResolutionDto;
 import com.splitterMicroservice.splitterMicroservice.dto.VideoUploadResult;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.core.sync.ResponseTransformer;
 import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.GetObjectRequest;
-import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.model.*;
 
 import java.io.IOException;
 import java.nio.file.*;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.locks.ReentrantLock;
+import feign.FeignException;
 import java.util.stream.Stream;
+
+    private void safeUpdateProgress(Long videoId, int percentage) {
+        try {
+            videoClient.uploadProgressStatus(videoId, new VideoProgressUpdate(percentage));
+        } catch (Exception e) {
+            log.warn("Failed to set {}% progress for video {}: {}", percentage, videoId, e.getMessage());
+        }
+    }
 
 @Service
 public class SplitterService {
 
-    private final S3Client s3Client;
-    private final VideoClient videoClient;
+    private static final Logger log = LoggerFactory.getLogger(SplitterService.class);
 
-    public SplitterService(S3Client s3Client, VideoClient videoClient) {
+    private final VideoClient videoClient;
+    private final String bucketName;
+
+    public SplitterService(S3Client s3Client, 
+                           VideoClient videoClient,
+                           @org.springframework.beans.factory.annotation.Value("${AWS_S3_BUCKET:newtube-videos}") String bucketName) {
         this.s3Client = s3Client;
         this.videoClient = videoClient;
+        this.bucketName = bucketName;
     }
 
     /* ---------------------------------------------------
        DOWNLOAD SOURCE
     --------------------------------------------------- */
 
-    private Path downloadSource(String s3Key, Long videoId) throws IOException {
+    // Changed from private to public so Spring AOP @Retryable proxy can intercept
+    @Retryable(value = {S3Exception.class, FeignException.class}, maxAttempts = 5, backoff = @Backoff(delay = 1000, multiplier = 2))
+    public Path downloadSource(String s3Key, Long videoId) throws IOException {
         Path dir = Paths.get(System.getProperty("java.io.tmpdir"), "splitter", "src");
         Files.createDirectories(dir);
 
         Path file = dir.resolve("input_" + videoId + ".mp4");
 
-        s3Client.getObject(GetObjectRequest.builder().bucket("newtube-videos").key(s3Key).build(), ResponseTransformer.toFile(file));
+        s3Client.getObject(GetObjectRequest.builder().bucket(bucketName).key(s3Key).build(), ResponseTransformer.toFile(file));
 
         return file;
     }
@@ -57,14 +77,16 @@ public class SplitterService {
        HLS UPLOAD
     --------------------------------------------------- */
 
-    private void uploadHls(Path dir, Long videoId, int res) throws IOException {
+    // Changed from private to public so Spring AOP @Retryable proxy can intercept
+    @Retryable(value = {S3Exception.class, FeignException.class}, maxAttempts = 5, backoff = @Backoff(delay = 1000, multiplier = 2))
+    public void uploadHls(Path dir, Long videoId, int res) throws IOException {
         try (DirectoryStream<Path> files = Files.newDirectoryStream(dir)) {
             for (Path f : files) {
                 if (!Files.isRegularFile(f)) continue;
 
                 String key = String.format("videos/%d/hls/%dp/%s", videoId, res, f.getFileName());
 
-                s3Client.putObject(PutObjectRequest.builder().bucket("newtube-videos").key(key).contentType(mime(f)).build(), f);
+                s3Client.putObject(PutObjectRequest.builder().bucket(bucketName).key(key).contentType(mime(f)).build(), f);
             }
         }
     }
@@ -123,36 +145,35 @@ public class SplitterService {
         Path out = null;
 
         try {
+            // Idempotency check
+            String masterKey = String.format("videos/%d/hls/%dp/master.m3u8", videoId, resolution);
+            try {
+                s3Client.headObject(HeadObjectRequest.builder().bucket(bucketName).key(masterKey).build());
+                log.info("Skipping {}p: Already exists", resolution);
+                return;
+            } catch (NoSuchKeyException e) {
+                // Proceed
+            } catch (Exception e) {
+                throw new RuntimeException("S3 head check failed", e);
+            }
+
             // === GUARANTEE THE ROW EXISTS BEFORE SAVING ===
             VideoResolutionDto initDto = new VideoResolutionDto();
             initDto.setVideoId(videoId);
             initDto.setResolution(resolution);
-            videoClient.initiateVideoResolution(initDto);   // ← This is the key line
+            videoClient.initiateVideoResolution(initDto);
 
-            System.out.println("🔄 Starting HLS split for " + resolution + "p (videoId=" + videoId + ")");
-
-//            videoClient.uploadProgressStatus(videoId, new VideoProgressUpdate(82));
+            log.info("Starting HLS split for {}p (videoId={})", resolution, videoId);
 
             src = downloadSource(sourceKey, videoId);
 
-            out = Paths.get(System.getProperty("java.io.tmpdir"),
-                    "splitter", "hls", videoId.toString(), resolution + "p");
+            out = Paths.get(System.getProperty("java.io.tmpdir"), "splitter", "hls", videoId.toString(), resolution + "p");
             Files.createDirectories(out);
 
             Path playlist = out.resolve("master.m3u8");
             String segmentPattern = out.resolve("segment_%03d.ts").toString();
 
-            Process p = new ProcessBuilder(
-                    "ffmpeg",
-                    "-y",
-                    "-i", src.toString(),
-                    "-c:v", "copy",
-                    "-c:a", "copy",
-                    "-hls_time", "10",
-                    "-hls_list_size", "0",
-                    "-hls_segment_filename", segmentPattern,
-                    playlist.toString()
-            ).inheritIO().start();
+            Process p = new ProcessBuilder("ffmpeg", "-y", "-i", src.toString(), "-c:v", "copy", "-c:a", "copy", "-hls_time", "10", "-hls_list_size", "0", "-hls_segment_filename", segmentPattern, playlist.toString()).inheritIO().start();
 
             if (p.waitFor() != 0) {
                 throw new RuntimeException("FFmpeg HLS split failed for " + resolution + "p");
@@ -168,42 +189,35 @@ public class SplitterService {
 
             videoClient.saveVideoResolution(updateDto);
 
-            System.out.println("✅ " + resolution + "p HLS completed → 90%");
-            videoClient.uploadProgressStatus(videoId, new VideoProgressUpdate(90));
+            log.info("{}p HLS completed", resolution);
+            safeUpdateProgress(videoId, 90);
+
+            videoClient.saveVideoResolution(updateDto);
+
+            log.info("{}p HLS completed", resolution);
+            safeUpdateProgress(videoId, 90);
 
         } catch (Exception e) {
-            System.err.println("❌ Failed to process " + resolution + "p: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Failed to process {}p: {}", resolution, e.getMessage(), e);
+            // Set FAILED status explicitly — previously this was saving with status DONE because
+            // saveVideoResolution always set DONE regardless of outputUrl being null
+            try {
+                VideoResolutionDto failedDto = new VideoResolutionDto();
+                failedDto.setVideoId(videoId);
+                failedDto.setResolution(resolution);
+                failedDto.setOutputUrl(null);
+                failedDto.setStatus("FAILED");
+                videoClient.saveVideoResolution(failedDto);
+            } catch (Exception ex) {
+                log.error("Failed to mark resolution {}p as FAILED: {}", resolution, ex.getMessage());
+            }
+            throw new RuntimeException("Resolution processing failed for " + resolution + "p", e);
         } finally {
             cleanup(out);
             cleanup(src);
         }
     }
 
-    /* ---------------------------------------------------
-       FINALIZE VIDEO
-    --------------------------------------------------- */
-
-    public void finalizeVideo(Long videoId) {
-        try {
-            System.out.println("SETTING VIDEO TO 95");
-            videoClient.uploadProgressStatus(videoId, new VideoProgressUpdate(95));
-            Path master = generateMaster(videoId);
-
-            String key = String.format("videos/%d/hls/master.m3u8", videoId);
-
-            s3Client.putObject(PutObjectRequest.builder().bucket("newtube-videos").key(key).contentType("application/x-mpegURL").build(), master);
-
-            VideoUploadResult result = VideoUploadResult.builder().videoId(videoId).s3Key(key).status("COMPLETED").build();
-
-            videoClient.markVideoReady(videoId, result);
-            System.out.println("SETTING VIDEO TO 100");
-            videoClient.uploadProgressStatus(videoId, new VideoProgressUpdate(100));
-
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
 
     /* ---------------------------------------------------
        CLEANUP

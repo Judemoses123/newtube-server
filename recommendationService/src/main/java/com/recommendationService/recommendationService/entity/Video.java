@@ -28,6 +28,8 @@ public class Video {
     @Column(nullable = false)
     private Long viewCount;
 
+    private Double videoDuration;
+
     private String thumbnailUrl;
 
     private String channelName;

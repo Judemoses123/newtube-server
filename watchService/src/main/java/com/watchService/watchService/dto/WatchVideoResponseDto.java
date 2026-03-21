@@ -22,6 +22,7 @@ public class WatchVideoResponseDto {
     private String channelPictureUrl;
 
     private Long viewCount;
+    private Double videoDuration;
     private LocalDateTime uploadedAt;
 
     private List<Integer> availableResolutions;

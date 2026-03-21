@@ -14,7 +14,7 @@ public interface VideoClient {
     VideoDto initiateVideo(@RequestBody VideoDto videoDto);
 
     @PostMapping("/{videoId}/complete")
-    VideoDto completeVideo(@PathVariable("videoId") Long videoId, String key);
+    VideoDto completeVideo(@PathVariable("videoId") Long videoId, @RequestBody String key);
 
     @PostMapping("/{videoId}/status")
     Void uploadProgressStatus(

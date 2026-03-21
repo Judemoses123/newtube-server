@@ -1,0 +1,13 @@
+NAME                     IMAGE                                        COMMAND                  SERVICE                  CREATED         STATUS                   PORTS
+encoder-service          newtube-server-master-encoder-service        "java -jar /app/app.…"   encoder-service          4 minutes ago   Up 3 minutes             0.0.0.0:8083->8080/tcp, [::]:8083->8080/tcp
+eureka-service           judemoses123/eureka-service:latest           "java -jar /app/app.…"   eureka-service           4 minutes ago   Up 4 minutes (healthy)   0.0.0.0:8761->8080/tcp, [::]:8761->8080/tcp
+gateway-service          judemoses123/gateway-service:latest          "java -jar /app/app.…"   gateway-service          4 minutes ago   Up 3 minutes             0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+kafka                    confluentinc/cp-kafka:7.6.1                  "/etc/confluent/dock…"   kafka                    2 hours ago     Up 2 hours (healthy)     9092/tcp
+mysql                    mysql:8.0                                    "docker-entrypoint.s…"   mysql                    5 minutes ago   Up 5 minutes (healthy)   0.0.0.0:3307->3306/tcp, [::]:3307->3306/tcp
+recommendation-service   judemoses123/recommendation-service:latest   "java -jar /app/app.…"   recommendation-service   4 minutes ago   Up 3 minutes             0.0.0.0:8087->8080/tcp, [::]:8087->8080/tcp
+splitter-service         newtube-server-master-splitter-service       "java -jar /app/app.…"   splitter-service         4 minutes ago   Up 3 minutes             0.0.0.0:8082->8080/tcp, [::]:8082->8080/tcp
+upload-service           newtube-server-master-upload-service         "java -jar /app/app.…"   upload-service           4 minutes ago   Up 3 minutes             0.0.0.0:8081->8080/tcp, [::]:8081->8080/tcp
+user-service             judemoses123/user-service:latest             "java -jar app.jar"      user-service             4 minutes ago   Up 3 minutes             0.0.0.0:8085->8080/tcp, [::]:8085->8080/tcp
+video-service            newtube-server-master-video-service          "java -jar /app/app.…"   video-service            4 minutes ago   Up 35 seconds            0.0.0.0:8084->8080/tcp, [::]:8084->8080/tcp
+watch-service            judemoses123/watch-service:latest            "java -jar /app/app.…"   watch-service            4 minutes ago   Up 3 minutes             0.0.0.0:8086->8080/tcp, [::]:8086->8080/tcp
+zookeeper                confluentinc/cp-zookeeper:7.6.1              "/etc/confluent/dock…"   zookeeper                2 hours ago     Up 2 hours (healthy)     2181/tcp, 2888/tcp, 3888/tcp

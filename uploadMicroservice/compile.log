@@ -1,0 +1,311 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------< com.uploadMicroservice:uploadMicroservice >--------------
+[INFO] Building uploadMicroservice 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.3.2:clean (default-clean) @ uploadMicroservice ---
+[INFO] Deleting D:\java\newtube-server-master\uploadMicroservice\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ uploadMicroservice ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ uploadMicroservice ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 16 source files with javac [debug parameters release 17] to target\classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java: D:\java\newtube-server-master\uploadMicroservice\src\main\java\com\uploadMicroservice\uploadMicroservice\services\UploadService.java uses or overrides a deprecated API.
+[INFO] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java: Recompile with -Xlint:deprecation for details.
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/UploadMicroserviceApplication.java:[21,1] org.springframework.boot.autoconfigure.SpringBootApplication is not a repeatable annotation interface
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/UploadMicroserviceApplication.java:[22,1] org.springframework.cloud.openfeign.EnableFeignClients is not a repeatable annotation interface
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/controllers/UploadController.java:[38,86] cannot find symbol
+  symbol:   method getUploadId()
+  location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/controllers/UploadController.java:[38,109] cannot find symbol
+  symbol:   method getKey()
+  location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[57,40] cannot find symbol
+  symbol:   method getTitle()
+  location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[58,46] cannot find symbol
+  symbol:   method getDescription()
+  location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[59,43] cannot find symbol
+  symbol:   method getFileName()
+  location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[60,43] cannot find symbol
+  symbol:   method getMimeType()
+  location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[61,43] cannot find symbol
+  symbol:   method getFileSize()
+  location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[62,45] cannot find symbol
+  symbol:   method getVisibility()
+  location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[63,39] cannot find symbol
+  symbol:   method getTags()
+  location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[64,32] cannot find symbol
+  symbol:   method getUserId()
+  location: variable user of type com.uploadMicroservice.uploadMicroservice.dto.UserDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[65,17] cannot find symbol
+  symbol:   method setUploadStatus(java.lang.String)
+  location: variable videoDto of type com.uploadMicroservice.uploadMicroservice.dto.VideoDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[67,37] cannot find symbol
+  symbol:   method getName()
+  location: variable user of type com.uploadMicroservice.uploadMicroservice.dto.UserDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[68,43] cannot find symbol
+  symbol:   method getChannelPictureUrl()
+  location: variable user of type com.uploadMicroservice.uploadMicroservice.dto.UserDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[72,36] cannot find symbol
+  symbol:   method getId()
+  location: variable createdVideo of type com.uploadMicroservice.uploadMicroservice.dto.VideoDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[91,64] cannot find symbol
+  symbol:   method getFileSize()
+  location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[113,30] cannot find symbol
+  symbol:   method getFileName()
+  location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[114,30] cannot find symbol
+  symbol:   method getFileSize()
+  location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[115,30] cannot find symbol
+  symbol:   method getMimeType()
+  location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[116,21] cannot find symbol
+  symbol:   method getUserId()
+  location: variable user of type com.uploadMicroservice.uploadMicroservice.dto.UserDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[121,25] cannot find symbol
+  symbol:   method setUploadId(java.lang.String)
+  location: variable newUploadSession of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[122,25] cannot find symbol
+  symbol:   method setVideoId(java.lang.Long)
+  location: variable newUploadSession of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[128,55] constructor VideoProgressUpdate in class com.uploadMicroservice.uploadMicroservice.dto.VideoProgressUpdate cannot be applied to given types;
+  required: no arguments
+  found:    int
+  reason: actual and formal argument lists differ in length
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[148,57] cannot find symbol
+  symbol:   method getParts()
+  location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[163,33] cannot find symbol
+  symbol:   method getKey()
+  location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[164,38] cannot find symbol
+  symbol:   method getUploadId()
+  location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[172,89] cannot find symbol
+  symbol:   method getUploadId()
+  location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[173,106] cannot find symbol
+  symbol:   method getUploadId()
+  location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[175,26] cannot find symbol
+  symbol:   method setStatus(java.lang.String)
+  location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[182,38] cannot find symbol
+  symbol:   method getVideoId()
+  location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[186,118] cannot find symbol
+  symbol:   method getVideoId()
+  location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[195,30] cannot find symbol
+  symbol:   method setStatus(java.lang.String)
+  location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[200,82] cannot find symbol
+  symbol:   method getId()
+  location: variable video of type com.uploadMicroservice.uploadMicroservice.dto.VideoDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[203,65] constructor VideoProgressUpdate in class com.uploadMicroservice.uploadMicroservice.dto.VideoProgressUpdate cannot be applied to given types;
+  required: no arguments
+  found:    int
+  reason: actual and formal argument lists differ in length
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[203,55] cannot find symbol
+  symbol:   method getId()
+  location: variable video of type com.uploadMicroservice.uploadMicroservice.dto.VideoDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[205,78] cannot find symbol
+  symbol:   method getId()
+  location: variable video of type com.uploadMicroservice.uploadMicroservice.dto.VideoDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[214,45] cannot find symbol
+  symbol:   method getUploadId()
+  location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[214,68] cannot find symbol
+  symbol:   method getKey()
+  location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[220,45] cannot find symbol
+  symbol:   method getUploadId()
+  location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[220,68] cannot find symbol
+  symbol:   method getKey()
+  location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[264,80] cannot find symbol
+  symbol:   method getVideoId()
+  location: variable session of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[265,41] cannot find symbol
+  symbol:   method getUploadId()
+  location: variable session of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[267,20] cannot find symbol
+  symbol:   method setStatus(java.lang.String)
+  location: variable session of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[269,89] cannot find symbol
+  symbol:   method getId()
+  location: variable session of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[INFO] 45 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.253 s
+[INFO] Finished at: 2026-03-21T22:36:27+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:compile (default-compile) on project uploadMicroservice: Compilation failure: Compilation failure: 
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/UploadMicroserviceApplication.java:[21,1] org.springframework.boot.autoconfigure.SpringBootApplication is not a repeatable annotation interface
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/UploadMicroserviceApplication.java:[22,1] org.springframework.cloud.openfeign.EnableFeignClients is not a repeatable annotation interface
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/controllers/UploadController.java:[38,86] cannot find symbol
+[ERROR]   symbol:   method getUploadId()
+[ERROR]   location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/controllers/UploadController.java:[38,109] cannot find symbol
+[ERROR]   symbol:   method getKey()
+[ERROR]   location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[57,40] cannot find symbol
+[ERROR]   symbol:   method getTitle()
+[ERROR]   location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[58,46] cannot find symbol
+[ERROR]   symbol:   method getDescription()
+[ERROR]   location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[59,43] cannot find symbol
+[ERROR]   symbol:   method getFileName()
+[ERROR]   location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[60,43] cannot find symbol
+[ERROR]   symbol:   method getMimeType()
+[ERROR]   location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[61,43] cannot find symbol
+[ERROR]   symbol:   method getFileSize()
+[ERROR]   location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[62,45] cannot find symbol
+[ERROR]   symbol:   method getVisibility()
+[ERROR]   location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[63,39] cannot find symbol
+[ERROR]   symbol:   method getTags()
+[ERROR]   location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[64,32] cannot find symbol
+[ERROR]   symbol:   method getUserId()
+[ERROR]   location: variable user of type com.uploadMicroservice.uploadMicroservice.dto.UserDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[65,17] cannot find symbol
+[ERROR]   symbol:   method setUploadStatus(java.lang.String)
+[ERROR]   location: variable videoDto of type com.uploadMicroservice.uploadMicroservice.dto.VideoDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[67,37] cannot find symbol
+[ERROR]   symbol:   method getName()
+[ERROR]   location: variable user of type com.uploadMicroservice.uploadMicroservice.dto.UserDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[68,43] cannot find symbol
+[ERROR]   symbol:   method getChannelPictureUrl()
+[ERROR]   location: variable user of type com.uploadMicroservice.uploadMicroservice.dto.UserDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[72,36] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: variable createdVideo of type com.uploadMicroservice.uploadMicroservice.dto.VideoDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[91,64] cannot find symbol
+[ERROR]   symbol:   method getFileSize()
+[ERROR]   location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[113,30] cannot find symbol
+[ERROR]   symbol:   method getFileName()
+[ERROR]   location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[114,30] cannot find symbol
+[ERROR]   symbol:   method getFileSize()
+[ERROR]   location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[115,30] cannot find symbol
+[ERROR]   symbol:   method getMimeType()
+[ERROR]   location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.dto.UploadSessionDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[116,21] cannot find symbol
+[ERROR]   symbol:   method getUserId()
+[ERROR]   location: variable user of type com.uploadMicroservice.uploadMicroservice.dto.UserDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[121,25] cannot find symbol
+[ERROR]   symbol:   method setUploadId(java.lang.String)
+[ERROR]   location: variable newUploadSession of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[122,25] cannot find symbol
+[ERROR]   symbol:   method setVideoId(java.lang.Long)
+[ERROR]   location: variable newUploadSession of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[128,55] constructor VideoProgressUpdate in class com.uploadMicroservice.uploadMicroservice.dto.VideoProgressUpdate cannot be applied to given types;
+[ERROR]   required: no arguments
+[ERROR]   found:    int
+[ERROR]   reason: actual and formal argument lists differ in length
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[148,57] cannot find symbol
+[ERROR]   symbol:   method getParts()
+[ERROR]   location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[163,33] cannot find symbol
+[ERROR]   symbol:   method getKey()
+[ERROR]   location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[164,38] cannot find symbol
+[ERROR]   symbol:   method getUploadId()
+[ERROR]   location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[172,89] cannot find symbol
+[ERROR]   symbol:   method getUploadId()
+[ERROR]   location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[173,106] cannot find symbol
+[ERROR]   symbol:   method getUploadId()
+[ERROR]   location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[175,26] cannot find symbol
+[ERROR]   symbol:   method setStatus(java.lang.String)
+[ERROR]   location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[182,38] cannot find symbol
+[ERROR]   symbol:   method getVideoId()
+[ERROR]   location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[186,118] cannot find symbol
+[ERROR]   symbol:   method getVideoId()
+[ERROR]   location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[195,30] cannot find symbol
+[ERROR]   symbol:   method setStatus(java.lang.String)
+[ERROR]   location: variable uploadSession of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[200,82] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: variable video of type com.uploadMicroservice.uploadMicroservice.dto.VideoDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[203,65] constructor VideoProgressUpdate in class com.uploadMicroservice.uploadMicroservice.dto.VideoProgressUpdate cannot be applied to given types;
+[ERROR]   required: no arguments
+[ERROR]   found:    int
+[ERROR]   reason: actual and formal argument lists differ in length
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[203,55] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: variable video of type com.uploadMicroservice.uploadMicroservice.dto.VideoDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[205,78] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: variable video of type com.uploadMicroservice.uploadMicroservice.dto.VideoDto
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[214,45] cannot find symbol
+[ERROR]   symbol:   method getUploadId()
+[ERROR]   location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[214,68] cannot find symbol
+[ERROR]   symbol:   method getKey()
+[ERROR]   location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[220,45] cannot find symbol
+[ERROR]   symbol:   method getUploadId()
+[ERROR]   location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[220,68] cannot find symbol
+[ERROR]   symbol:   method getKey()
+[ERROR]   location: variable request of type com.uploadMicroservice.uploadMicroservice.dto.CompleteUploadRequest
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[264,80] cannot find symbol
+[ERROR]   symbol:   method getVideoId()
+[ERROR]   location: variable session of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[265,41] cannot find symbol
+[ERROR]   symbol:   method getUploadId()
+[ERROR]   location: variable session of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[267,20] cannot find symbol
+[ERROR]   symbol:   method setStatus(java.lang.String)
+[ERROR]   location: variable session of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/services/UploadService.java:[269,89] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: variable session of type com.uploadMicroservice.uploadMicroservice.entities.UploadSession
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

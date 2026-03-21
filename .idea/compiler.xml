@@ -14,7 +14,7 @@
         <module name="newtube" />
         <module name="watchService" />
       </profile>
-      <profile name="Annotation profile for videoMicroservice" enabled="true">
+      <profile name="Annotation profile for recommendationService" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
@@ -22,9 +22,9 @@
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.42/lombok-1.18.42.jar" />
         </processorPath>
         <module name="eurekaMicroservice" />
-        <module name="videoMicroservice" />
         <module name="recommendationService" />
         <module name="encoderMicroservice" />
+        <module name="videoMicroservice" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>

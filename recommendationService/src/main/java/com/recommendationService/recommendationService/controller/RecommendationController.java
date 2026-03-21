@@ -16,16 +16,18 @@ public class RecommendationController {
         this.recommendationService = recommendationService;
     }
 
-    @GetMapping()
-    public List<RecommendedVideoDto> recommend(
-            @RequestParam(required = false) List<String> tags) {   // ← PUT TAGS HERE
-        return recommendationService.getRecommendations(tags);
+    @GetMapping
+    public List<RecommendedVideoDto> getGeneralRecommendations(
+            @RequestParam(required = false) List<String> tags,
+            @RequestParam(defaultValue = "20") int limit) {
+        return recommendationService.getGeneralRecommendations(tags, limit);
     }
 
     @GetMapping("/{videoId}")
-    public List<RecommendedVideoDto> recommendRelated(
-            @PathVariable Long videoId
-    ) {
-        return recommendationService.getRelatedRecommendations(videoId);
+    public List<RecommendedVideoDto> getRelatedRecommendations(
+            @PathVariable Long videoId,
+            @CookieValue(value = "token", required = false) String token,
+            @RequestParam(defaultValue = "10") int limit) {
+        return recommendationService.getRelatedRecommendations(videoId, token, limit);
     }
 }

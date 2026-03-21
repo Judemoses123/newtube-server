@@ -63,6 +63,9 @@ public class Video {
     @Column(nullable = false)
     private Long viewCount = 0L;
 
+    @Column(name = "video_duration")
+    private Double videoDuration;
+
     @ManyToMany
     @JoinTable(
             name = "video_tags",
@@ -79,6 +82,12 @@ public class Video {
 
     @Column(name = "upload_percentage")
     private Integer uploadPercentage = 0;
+
+    @Column(name = "target_res_count")
+    private Integer targetResolutionCount = 0;
+
+    @Column(name = "processed_res_count")
+    private Integer processedResolutionCount = 0;
 
     @PrePersist
     void onCreate() {

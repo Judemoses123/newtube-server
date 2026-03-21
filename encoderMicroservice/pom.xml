@@ -46,6 +46,7 @@
         <dependency>
             <groupId>org.springframework.kafka</groupId>
             <artifactId>spring-kafka</artifactId>
+            <version>3.3.10</version>
         </dependency>
 
         <dependency>
@@ -69,7 +70,12 @@
             <version>2.25.69</version>
             <scope>compile</scope>
         </dependency>
-
+        <!-- Spring Retry + AspectJ support -->
+        <dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjweaver</artifactId>
+            <version>1.9.22</version>
+        </dependency>
     </dependencies>
     <dependencyManagement>
         <dependencies>

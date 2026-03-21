@@ -1,0 +1,80 @@
+video-service  | 
+video-service  |   .   ____          _            __ _ _
+video-service  |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+user-service   | 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+video-service  | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+video-service  |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+video-service  |   '  |____| .__|_| |_|_| |_\__, | / / / /
+video-service  |  =========|_|==============|___/=/_/_/_/
+video-service  | 
+video-service  |  :: Spring Boot ::                (v3.5.7)
+video-service  | 
+video-service  | 2026-03-21T18:32:46.837Z  INFO 1 --- [video-service] [           main] c.v.v.VideoMicroserviceApplication       : Starting VideoMicroserviceApplication v0.0.1-SNAPSHOT using Java 17.0.18 with PID 1 (/app/app.jar started by root in /app)
+video-service  | 2026-03-21T18:32:46.844Z  INFO 1 --- [video-service] [           main] c.v.v.VideoMicroserviceApplication       : No active profile set, falling back to 1 default profile: "default"
+video-service  | 2026-03-21T18:33:06.236Z  INFO 1 --- [video-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+video-service  | 2026-03-21T18:33:08.330Z  INFO 1 --- [video-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 1992 ms. Found 3 JPA repository interfaces.
+user-service   | 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+user-service   | 	at java.base/java.lang.reflect.Method.invoke(Unknown Source) ~[na:na]
+user-service   | 	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:91) ~[app.jar:0.0.1-SNAPSHOT]
+user-service   | 	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:53) ~[app.jar:0.0.1-SNAPSHOT]
+user-service   | 	at org.springframework.boot.loader.launch.JarLauncher.main(JarLauncher.java:58) ~[app.jar:0.0.1-SNAPSHOT]
+user-service   | 
+user-service   | 2026-03-21T18:32:10.239Z  WARN 1 --- [user-service] [           main] org.hibernate.orm.deprecation            : HHH90000025: MySQL8Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+video-service  | 2026-03-21T18:33:15.027Z  INFO 1 --- [video-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=c4c1fe9e-39a6-3518-9eb6-4e8156001892
+user-service   | 2026-03-21T18:32:10.335Z  WARN 1 --- [user-service] [           main] org.hibernate.orm.deprecation            : HHH90000026: MySQL8Dialect has been deprecated; use org.hibernate.dialect.MySQLDialect instead
+user-service   |   .   ____          _            __ _ _
+video-service  | 2026-03-21T18:33:22.738Z  INFO 1 --- [video-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+video-service  | 2026-03-21T18:33:22.936Z  INFO 1 --- [video-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+video-service  | 2026-03-21T18:33:22.937Z  INFO 1 --- [video-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.48]
+user-service   |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+user-service   | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+user-service   |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+user-service   |   '  |____| .__|_| |_|_| |_\__, | / / / /
+user-service   |  =========|_|==============|___/=/_/_/_/
+user-service   | 
+video-service  | 2026-03-21T18:33:24.729Z  INFO 1 --- [video-service] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+user-service   |  :: Spring Boot ::                (v3.3.0)
+user-service   | 
+user-service   | 2026-03-21T18:33:14.348Z  INFO 1 --- [user-service] [           main] c.u.u.UserServiceApplication             : Starting UserServiceApplication v0.0.1-SNAPSHOT using Java 17.0.18 with PID 1 (/app/app.jar started by root in /app)
+video-service  | 2026-03-21T18:33:24.731Z  INFO 1 --- [video-service] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 36683 ms
+user-service   | 2026-03-21T18:33:14.354Z  INFO 1 --- [user-service] [           main] c.u.u.UserServiceApplication             : The following 1 profile is active: "${SPRING_ACTIVE_PROFILE}"
+watch-service  |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+watch-service  |   '  |____| .__|_| |_|_| |_\__, | / / / /
+watch-service  |  =========|_|==============|___/=/_/_/_/
+watch-service  | 
+watch-service  |  :: Spring Boot ::                (v4.0.0)
+watch-service  | 
+watch-service  | 2026-03-21T18:32:05.688Z  INFO 1 --- [watch-service] [           main] c.w.w.WatchServiceApplication            : Starting WatchServiceApplication v0.0.1-SNAPSHOT using Java 17.0.18 with PID 1 (/app/app.jar started by root in /app)
+watch-service  | 2026-03-21T18:32:05.993Z  INFO 1 --- [watch-service] [           main] c.w.w.WatchServiceApplication            : No active profile set, falling back to 1 default profile: "default"
+watch-service  | 
+watch-service  |   .   ____          _            __ _ _
+watch-service  |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+watch-service  | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+watch-service  |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+watch-service  |   '  |____| .__|_| |_|_| |_\__, | / / / /
+watch-service  |  =========|_|==============|___/=/_/_/_/
+watch-service  | 
+watch-service  |  :: Spring Boot ::                (v4.0.0)
+watch-service  | 
+watch-service  | 2026-03-21T18:33:17.122Z  INFO 1 --- [watch-service] [           main] c.w.w.WatchServiceApplication            : Starting WatchServiceApplication v0.0.1-SNAPSHOT using Java 17.0.18 with PID 1 (/app/app.jar started by root in /app)
+watch-service  | 2026-03-21T18:33:17.225Z  INFO 1 --- [watch-service] [           main] c.w.w.WatchServiceApplication            : No active profile set, falling back to 1 default profile: "default"
+upload-service  | 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+upload-service  | 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+upload-service  | 	at java.base/java.lang.reflect.Method.invoke(Unknown Source) ~[na:na]
+upload-service  | 	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:91) ~[app.jar:0.0.1-SNAPSHOT]
+upload-service  | 	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:53) ~[app.jar:0.0.1-SNAPSHOT]
+upload-service  | 	at org.springframework.boot.loader.launch.JarLauncher.main(JarLauncher.java:58) ~[app.jar:0.0.1-SNAPSHOT]
+upload-service  | 
+upload-service  | 2026-03-21T18:32:16.301Z  WARN 1 --- [upload-service] [           main] org.hibernate.orm.deprecation            : HHH90000025: MySQL8Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+upload-service  | 2026-03-21T18:32:16.303Z  WARN 1 --- [upload-service] [           main] org.hibernate.orm.deprecation            : HHH90000026: MySQL8Dialect has been deprecated; use org.hibernate.dialect.MySQLDialect instead
+upload-service  |   .   ____          _            __ _ _
+upload-service  |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+upload-service  | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+upload-service  |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+upload-service  |   '  |____| .__|_| |_|_| |_\__, | / / / /
+upload-service  |  =========|_|==============|___/=/_/_/_/
+upload-service  | 
+upload-service  |  :: Spring Boot ::                (v3.3.0)
+upload-service  | 
+upload-service  | 2026-03-21T18:33:11.004Z  INFO 1 --- [upload-service] [           main] c.u.u.UploadMicroserviceApplication      : Starting UploadMicroserviceApplication v0.0.1-SNAPSHOT using Java 17.0.18 with PID 1 (/app/app.jar started by root in /app)
+upload-service  | 2026-03-21T18:33:11.099Z  INFO 1 --- [upload-service] [           main] c.u.u.UploadMicroserviceApplication      : No active profile set, falling back to 1 default profile: "default"

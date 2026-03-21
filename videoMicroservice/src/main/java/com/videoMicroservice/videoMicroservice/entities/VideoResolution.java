@@ -9,7 +9,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "videoresolutions")
+@Table(name = "video_resolutions")
 @Getter
 @Setter
 @NoArgsConstructor

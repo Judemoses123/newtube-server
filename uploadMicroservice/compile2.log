@@ -1,0 +1,50 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------< com.uploadMicroservice:uploadMicroservice >--------------
+[INFO] Building uploadMicroservice 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.3.2:clean (default-clean) @ uploadMicroservice ---
+[INFO] Deleting D:\java\newtube-server-master\uploadMicroservice\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ uploadMicroservice ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ uploadMicroservice ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 16 source files with javac [debug parameters release 17] to target\classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/UploadMicroserviceApplication.java:[30,6] cannot find symbol
+  symbol:   class Bean
+  location: class com.uploadMicroservice.uploadMicroservice.UploadMicroserviceApplication
+[INFO] 1 error
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.873 s
+[INFO] Finished at: 2026-03-21T22:39:02+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:compile (default-compile) on project uploadMicroservice: Compilation failure
+[ERROR] /D:/java/newtube-server-master/uploadMicroservice/src/main/java/com/uploadMicroservice/uploadMicroservice/UploadMicroserviceApplication.java:[30,6] cannot find symbol
+[ERROR]   symbol:   class Bean
+[ERROR]   location: class com.uploadMicroservice.uploadMicroservice.UploadMicroserviceApplication
+[ERROR] 
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

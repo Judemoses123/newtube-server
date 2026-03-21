@@ -20,6 +20,7 @@ public class Video {
     private String title;
     private String thumbnailUrl;
     private Long viewCount;
+    private Double videoDuration;
     private String visibility;
     private LocalDateTime uploadedAt;
 
@@ -27,5 +28,4 @@ public class Video {
     private String channelName;
     private String channelPictureUrl;
 
-    // no setters
 }

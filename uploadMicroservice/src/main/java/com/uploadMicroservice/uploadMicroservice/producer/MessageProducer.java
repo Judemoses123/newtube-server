@@ -11,7 +11,6 @@ public class MessageProducer {
     KafkaTemplate<String, byte[] > kafkaTemplate;
 
     public void sendMessage(String topic, byte[] chunk ) {
-        System.out.println(chunk);
-        kafkaTemplate.send("video_chunk", chunk);
+        kafkaTemplate.send(topic, chunk);
     }
 }

@@ -8,6 +8,12 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class GatewayRoutesConfig {
 
+    private final gatewayMicroservice.gatewayMicroservice.filter.AuthenticationFilter authFilter;
+
+    public GatewayRoutesConfig(gatewayMicroservice.gatewayMicroservice.filter.AuthenticationFilter authFilter) {
+        this.authFilter = authFilter;
+    }
+
     @Bean
     public RouteLocator customRoutes(RouteLocatorBuilder builder) {
         return builder.routes()
@@ -17,9 +23,9 @@ public class GatewayRoutesConfig {
                         .uri("lb://USER-SERVICE"))
                 // Upload Service
                 .route("upload-service", r -> r.path("/api/upload/**")
-                        .filters(f -> f.stripPrefix(2))
+                        .filters(f -> f.stripPrefix(2).filter(authFilter))
                         .uri("lb://UPLOAD-SERVICE"))
-                // Video Service
+                // Video Service (Public)
                 .route("video-service", r -> r.path("/api/videos/**")
                         .filters(f -> f.stripPrefix(2))
                         .uri("lb://VIDEO-SERVICE"))

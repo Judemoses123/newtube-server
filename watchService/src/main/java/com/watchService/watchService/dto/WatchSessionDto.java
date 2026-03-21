@@ -9,6 +9,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -22,8 +24,12 @@ public class WatchSessionDto {
     private WatchSession.Status status;
 
     private String thumbnailUrl;
+    private Long viewCount;
+    private Double videoDuration;
+    private LocalDateTime uploadedAt;
     private Long userId;
     private String channelName;
     private String channelPictureUrl;
+
 
 }

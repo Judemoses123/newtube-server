@@ -1,16 +1,21 @@
 package com.encoderMicroservice.encoderMicroservice.services;
 
 import com.encoderMicroservice.encoderMicroservice.client.VideoClient;
+import com.encoderMicroservice.encoderMicroservice.dto.VideoDurationUpdate;
 import com.encoderMicroservice.encoderMicroservice.dto.VideoProgressUpdate;
 import com.encoderMicroservice.encoderMicroservice.dto.VideoSplitRequest;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import feign.FeignException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.core.sync.ResponseTransformer;
 import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.GetObjectRequest;
-import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.model.*;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -20,36 +25,41 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 @Service
 public class EncoderService {
 
-    private final KafkaTemplate<String, String> kafkaTemplate;
-    private final ObjectMapper objectMapper;
-    private final S3Client s3Client;
+    private static final Logger log = LoggerFactory.getLogger(EncoderService.class);
+
     private final VideoClient videoClient;
+    private final String bucketName;
 
     public EncoderService(
             ObjectMapper objectMapper,
             KafkaTemplate<String, String> kafkaTemplate,
             S3Client s3Client,
-            VideoClient videoClient
+            VideoClient videoClient,
+            @org.springframework.beans.factory.annotation.Value("${AWS_S3_BUCKET:newtube-videos}") String bucketName
     ) {
         this.objectMapper = objectMapper;
         this.kafkaTemplate = kafkaTemplate;
         this.s3Client = s3Client;
         this.videoClient = videoClient;
+        this.bucketName = bucketName;
     }
 
-    private String downloadFile(String s3Key, Long videoId) {
+    // Changed from private to public so Spring AOP @Retryable proxy can intercept
+    @Retryable(value = {S3Exception.class, FeignException.class}, maxAttempts = 5, backoff = @Backoff(delay = 1000, multiplier = 2))
+    public String downloadFile(String s3Key, Long videoId) {
         try {
             Path tempDir = Files.createTempDirectory("enc_dl_" + videoId);
             Path localPath = tempDir.resolve("input.mp4");
 
             s3Client.getObject(
-                    GetObjectRequest.builder().bucket("newtube-videos").key(s3Key).build(),
+                    GetObjectRequest.builder().bucket(bucketName).key(s3Key).build(),
                     ResponseTransformer.toFile(localPath)
             );
 
@@ -73,11 +83,11 @@ public class EncoderService {
                 meta.put("duration", r.readLine().trim());
             }
 
-            // Add error drain
+            // Drain stderr
             try (BufferedReader err = new BufferedReader(new InputStreamReader(p.getErrorStream()))) {
                 String errLine;
                 while ((errLine = err.readLine()) != null) {
-                    System.err.println("[ffprobe ERR] " + errLine);
+                    log.warn("[ffprobe ERR] {}", errLine);
                 }
             }
 
@@ -98,9 +108,9 @@ public class EncoderService {
             ProcessBuilder pb = new ProcessBuilder(
                     "ffmpeg", "-y", "-i", inputPath,
                     "-vf", "scale=-2:" + resolution,
-                    "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25",  // Faster preset, higher CRF for speed/lower quality trade-off
-                    "-c:a", "aac", "-b:a", "96k",  // Lower audio bitrate
-                    "-threads", "1",  // Limit to 1 thread to avoid CPU overload
+                    "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25",
+                    "-c:a", "aac", "-b:a", "96k",
+                    "-threads", "0",
                     outputPath.toString()
             );
             Process p = pb.start();
@@ -108,8 +118,10 @@ public class EncoderService {
             // Drain stdout async
             Thread outDrain = new Thread(() -> {
                 try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
-                    while (r.readLine() != null) {}
-                } catch (IOException ignored) {}
+                    while (r.readLine() != null) {
+                    }
+                } catch (IOException ignored) {
+                }
             });
             outDrain.start();
 
@@ -126,7 +138,7 @@ public class EncoderService {
             outDrain.join();
 
             if (exit != 0) {
-                System.err.println("[FFmpeg ERR " + resolution + "p] " + errLog.toString());
+                log.error("[FFmpeg ERR {}p] {}", resolution, errLog);
                 throw new RuntimeException("FFmpeg failed (code " + exit + ")");
             }
 
@@ -141,12 +153,14 @@ public class EncoderService {
         }
     }
 
-    private String uploadToS3(Path localPath, Long videoId, int resolution) {
+    // Changed from private to public so Spring AOP @Retryable proxy can intercept
+    @Retryable(value = {S3Exception.class, FeignException.class}, maxAttempts = 5, backoff = @Backoff(delay = 1000, multiplier = 2))
+    public String uploadToS3(Path localPath, Long videoId, int resolution) {
         String key = String.format("videos/%d/encoded/%dp/output.mp4", videoId, resolution);
 
         try {
             s3Client.putObject(
-                    PutObjectRequest.builder().bucket("newtube-videos").key(key).contentType("video/mp4").build(),
+                    PutObjectRequest.builder().bucket(bucketName).key(key).contentType("video/mp4").build(),
                     RequestBody.fromFile(localPath)
             );
             return key;
@@ -156,12 +170,14 @@ public class EncoderService {
         }
     }
 
-    private void pushToKafka(String s3Key, Long videoId, int resolution) {
+    // Changed from private to public so Spring AOP @Retryable proxy can intercept
+    @Retryable(value = {Exception.class}, maxAttempts = 5, backoff = @Backoff(delay = 1000, multiplier = 2))
+    public void pushToKafka(String s3Key, Long videoId, int resolution) {
         try {
             VideoSplitRequest req = new VideoSplitRequest();
             req.setVideoId(videoId);
             req.setS3Key(s3Key);
-            req.setBucketName("newtube-videos");
+            req.setBucketName(bucketName);
             req.setResolution(resolution);
             req.setCreatedAt(LocalDateTime.now());
 
@@ -172,8 +188,26 @@ public class EncoderService {
         }
     }
 
+    private void safeUpdateProgress(Long videoId, int percentage) {
+        try {
+            videoClient.uploadProgressStatus(videoId, new VideoProgressUpdate(percentage));
+        } catch (Exception e) {
+            log.warn("Failed to set {}% progress for video {}: {}", percentage, videoId, e.getMessage());
+        }
+    }
+
+    private void safeUpdateDuration(Long videoId, double durationSeconds) {
+        try {
+            VideoDurationUpdate videoDuration = new VideoDurationUpdate(durationSeconds);
+            videoClient.updateVideoDuration(videoId, videoDuration);
+            log.info("Sent duration {}s for video {}", durationSeconds, videoId);
+        } catch (Exception e) {
+            log.warn("Failed to set {} duration for video {}: {}", durationSeconds, videoId, e.getMessage());
+        }
+    }
+
     public Boolean processVideo(String s3Key, Long videoId) {
-        videoClient.uploadProgressStatus(videoId, new VideoProgressUpdate(20));
+        safeUpdateProgress(videoId, 20);
 
         String inputStr = downloadFile(s3Key, videoId);
         Path inputPath = Paths.get(inputStr);
@@ -185,46 +219,104 @@ public class EncoderService {
             return false;
         }
 
+        try {
+            double durationSeconds = Double.parseDouble(meta.get("duration"));
+            safeUpdateDuration(videoId, durationSeconds);
+        } catch (NumberFormatException e) {
+            log.error("Invalid duration format for video {}: {}", videoId, meta.get("duration"));
+        }
+
         int srcHeight = Integer.parseInt(meta.get("height").trim());
         List<Integer> resList = Arrays.stream(new int[]{1080, 720, 360})
                 .filter(r -> r <= srcHeight)
                 .boxed()
                 .collect(Collectors.toList());
 
+        try {
+            videoClient.setTargetResolutionCount(videoId, resList.size());
+        } catch (Exception e) {
+            log.warn("Failed to set target resolution count for video {}: {}", videoId, e.getMessage());
+        }
+
         AtomicInteger done = new AtomicInteger(0);
-        boolean success = false;
+        AtomicInteger failed = new AtomicInteger(0);
 
-        // Sequential encoding to avoid resource overload
+        ExecutorService executor = Executors.newFixedThreadPool(resList.size());
+        List<Future<Void>> futures = new ArrayList<>();
+
         for (int res : resList) {
-            try {
-                Path encodedPath = encodeToMp4(inputStr, res, videoId);
-                Path outputDir = encodedPath.getParent();
-
-                String uploadKey = uploadToS3(encodedPath, videoId, res);
-                if (uploadKey != null) {
-                    pushToKafka(uploadKey, videoId, res);
-                    success = true;
+            futures.add(executor.submit(() -> {
+                String outputKey = String.format("videos/%d/encoded/%dp/output.mp4", videoId, res);
+                try {
+                    s3Client.headObject(HeadObjectRequest.builder().bucket(bucketName).key(outputKey).build());
+                    log.info("Skipping {}p: Already exists", res);
+                    done.incrementAndGet();
+                    return null;
+                } catch (NoSuchKeyException e) {
+                    // Proceed to encode
+                } catch (Exception e) {
+                    throw new RuntimeException("S3 head check failed", e);
                 }
 
-                int count = done.incrementAndGet();
-                int prog = 20 + (int) (60.0 * count / resList.size());
-                videoClient.uploadProgressStatus(videoId, new VideoProgressUpdate(prog));
+                try {
+                    Path encodedPath = encodeToMp4(inputStr, res, videoId);
+                    Path outputDir = encodedPath.getParent();
 
-                cleanup(outputDir);  // Cleanup immediately
+                    String uploadKey = uploadToS3(encodedPath, videoId, res);
+                    if (uploadKey != null) {
+                        pushToKafka(uploadKey, videoId, res);
+                    }
 
+                    int count = done.incrementAndGet();
+                    int prog = 20 + (int) (60.0 * count / resList.size());
+                    safeUpdateProgress(videoId, prog);
+
+                    cleanup(outputDir);
+
+                } catch (Exception e) {
+                    log.error("Failed resolution {}p for video {}: {}", res, videoId, e.getMessage());
+                    failed.incrementAndGet();
+                    safeUpdateProgress(videoId, 0);
+                }
+                return null;
+            }));
+        }
+
+        for (Future<Void> f : futures) {
+            try {
+                f.get();
             } catch (Exception e) {
-                System.err.println("Failed res " + res + ": " + e.getMessage());
+                log.error("Resolution processing failed: {}", e.getMessage());
             }
         }
 
-        videoClient.uploadProgressStatus(videoId, new VideoProgressUpdate(80));
+        executor.shutdown();
+        try {
+            if (!executor.awaitTermination(5, TimeUnit.MINUTES)) {
+                executor.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            executor.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
+
+        // Only report success if ALL resolutions succeeded (none failed)
+        boolean allSucceeded = failed.get() == 0 && done.get() == resList.size();
+        if (allSucceeded) {
+            safeUpdateProgress(videoId, 80);
+        } else {
+            log.error("Video {} encoding partially failed: {}/{} succeeded", videoId, done.get(), resList.size());
+        }
 
         cleanup(inputDir);
-        return success;
+        return allSucceeded;
     }
 
     private void cleanupFile(Path path) {
-        try { if (path != null) Files.deleteIfExists(path); } catch (IOException ignored) {}
+        try {
+            if (path != null) Files.deleteIfExists(path);
+        } catch (IOException ignored) {
+        }
     }
 
     private void cleanup(Path dir) {
@@ -233,6 +325,7 @@ public class EncoderService {
             Files.walk(dir)
                     .sorted(Comparator.reverseOrder())
                     .forEach(this::cleanupFile);
-        } catch (IOException ignored) {}
+        } catch (IOException ignored) {
+        }
     }
 }

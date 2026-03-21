@@ -13,6 +13,7 @@ public class RecommendedVideoDto {
     private String thumbnailUrl;
 
     private Long viewCount;
+    private Double videoDuration;
     private LocalDateTime uploadedAt;
 
     private Long userId;

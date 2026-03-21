@@ -27,4 +27,7 @@ public interface VideoClient {
     Void uploadProgressStatus(
             @PathVariable("videoId") Long videoId,
             @RequestBody VideoProgressUpdate request);
+
+    @PostMapping("/{videoId}/failed")
+    void markVideoFailed(@PathVariable("videoId") Long videoId);
 }

@@ -5,6 +5,7 @@ import com.userMicroservice.userMicroservice.entity.User;
 import com.userMicroservice.userMicroservice.repositories.UserRepository;
 import com.userMicroservice.userMicroservice.utils.BcryptUtil;
 import com.userMicroservice.userMicroservice.utils.JwtTokenUtil;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -14,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -24,13 +26,49 @@ public class AuthService {
     private final UserRepository userRepository;
     private final JwtTokenUtil jwtTokenUtil;
     private final S3Client s3Client;
+    private final Environment env;
+    private final String bucketName;
+    private final String cloudFrontUrl;
 
     public AuthService(UserRepository userRepository,
                        JwtTokenUtil jwtTokenUtil,
-                       S3Client s3Client) {
+                       S3Client s3Client, 
+                       Environment env,
+                       @org.springframework.beans.factory.annotation.Value("${AWS_S3_BUCKET:newtube-videos}") String bucketName,
+                       @org.springframework.beans.factory.annotation.Value("${CLOUDFRONT_URL:https://d3bf5hxirreilw.cloudfront.net}") String cloudFrontUrl) {
         this.userRepository = userRepository;
         this.jwtTokenUtil = jwtTokenUtil;
         this.s3Client = s3Client;
+        this.env = env;
+        this.bucketName = bucketName;
+        this.cloudFrontUrl = cloudFrontUrl;
+    }
+
+    // Helper method to create a standardized cookie
+    private ResponseCookie createTokenCookie(String token, long maxAge) {
+        // Check if "prod" profile is active
+        boolean isProd = Arrays.asList(env.getActiveProfiles()).contains("prod");
+
+        ResponseCookie.ResponseCookieBuilder builder = ResponseCookie.from("token", token)
+                .httpOnly(true)
+                .path("/")
+                .maxAge(maxAge);
+
+        if (isProd) {
+            // PROD: Different domains (app.com -> api.com)
+            // Requires HTTPS and SameSite=None
+            return builder
+                    .secure(true)
+                    .sameSite("None")
+                    .build();
+        } else {
+            // DEV: Same domain (localhost:3000 -> localhost:8080)
+            // Works on plain HTTP
+            return builder
+                    .secure(false)
+                    .sameSite("Lax")
+                    .build();
+        }
     }
 
     // ========================
@@ -54,16 +92,16 @@ public class AuthService {
 
         userRepository.save(user);
 
-        // Generate Token
         String token = jwtTokenUtil.getToken(user);
+        ResponseCookie cookie = createTokenCookie(token, 86400); // 24h
 
         response.put("status", "success");
         response.put("message", "User created successfully");
-        response.put("token", token); // Token sent in body for LocalStorage
         response.put("name", user.getName());
-        response.put("emailId", user.getEmailId());
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .body(response);
     }
 
     // ========================
@@ -73,115 +111,88 @@ public class AuthService {
         Map<String, Object> response = new HashMap<>();
 
         Optional<User> userOpt = userRepository.findByEmailId(userDto.getEmailId());
-        if (userOpt.isEmpty()) {
+        if (userOpt.isEmpty() || !BcryptUtil.verify(userDto.getPassword(), userOpt.get().getPassword())) {
             response.put("status", "failed");
-            response.put("message", "User not found");
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-        }
-
-        User user = userOpt.get();
-        if (!BcryptUtil.verify(userDto.getPassword(), user.getPassword())) {
-            response.put("status", "failed");
-            response.put("message", "Incorrect password");
+            response.put("message", "Invalid credentials");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
 
-        // Generate Token
+        User user = userOpt.get();
         String token = jwtTokenUtil.getToken(user);
+        ResponseCookie cookie = createTokenCookie(token, 86400);
 
         response.put("status", "success");
         response.put("message", "Login successful");
-        response.put("token", token); // Token sent in body for LocalStorage
         response.put("name", user.getName());
-        response.put("emailId", user.getEmailId());
 
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .body(response);
     }
-
-    public ResponseEntity<Map<String, Object>> logout() {
-        Map<String, Object> response = new HashMap<>();
-        response.put("status", "success");
-        response.put("message", "Client should now clear LocalStorage");
-        return ResponseEntity.ok(response);
-    }
-
 
     // ========================
-    // GET USER
+    // LOGOUT
+    // ========================
+    public ResponseEntity<Map<String, Object>> logout() {
+        // Create a cookie with 0 maxAge to delete it from the browser
+        ResponseCookie cookie = createTokenCookie("", 0);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", "success");
+        response.put("message", "Logged out successfully");
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .body(response);
+    }
+
+    // ========================
+    // GET USER (via Cookie)
     // ========================
     public ResponseEntity<Map<String, Object>> getUser(String token) {
         Map<String, Object> response = new HashMap<>();
-
         try {
-            // jwtTokenUtil extracts user from the 'Bearer' string
             User user = jwtTokenUtil.getUser(token);
-
             response.put("status", "success");
             response.put("userId", user.getUserId());
             response.put("name", user.getName());
             response.put("emailId", user.getEmailId());
             response.put("channelPictureUrl", user.getChannelPictureUrl());
-
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             response.put("status", "failed");
-            response.put("message", "Invalid or expired session");
+            response.put("message", "Invalid session");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
     }
 
     // ========================
-    // UPDATE USER (MVC)
+    // UPDATE USER
     // ========================
-    public ResponseEntity<?> updateUser(String token,
-                                        MultipartFile channelPicture,
-                                        String name) {
+    public ResponseEntity<?> updateUser(String token, MultipartFile channelPicture, String name) {
         Map<String, Object> response = new HashMap<>();
-
         try {
             User user = jwtTokenUtil.getUser(token);
 
             if (channelPicture != null && !channelPicture.isEmpty()) {
-                if (channelPicture.getContentType() == null || !channelPicture.getContentType().startsWith("image/")) {
-                    return ResponseEntity.badRequest().body("Only image files are allowed");
-                }
-
-                String original = channelPicture.getOriginalFilename();
-                String extension = (original != null && original.contains("."))
-                        ? original.substring(original.lastIndexOf(".")) : "";
-
-                String s3Key = String.format("users/%d/channel/avatar_%d%s",
-                        user.getUserId(), System.currentTimeMillis(), extension);
-
-                s3Client.putObject(
-                        PutObjectRequest.builder()
-                                .bucket("newtube-videos")
+                String s3Key = "users/" + user.getUserId() + "/avatar_" + System.currentTimeMillis();
+                s3Client.putObject(PutObjectRequest.builder()
+                                .bucket(bucketName)
                                 .key(s3Key)
                                 .contentType(channelPicture.getContentType())
-                                .cacheControl("public, max-age=31536000")
                                 .build(),
-                        software.amazon.awssdk.core.sync.RequestBody.fromBytes(channelPicture.getBytes())
-                );
-
-                user.setChannelPictureUrl("https://d3bf5hxirreilw.cloudfront.net/" + s3Key);
+                        software.amazon.awssdk.core.sync.RequestBody.fromBytes(channelPicture.getBytes()));
+                user.setChannelPictureUrl(cloudFrontUrl + "/" + s3Key);
             }
 
-            if (name != null && !name.isBlank()) {
-                user.setName(name.trim());
-            }
-
+            if (name != null && !name.isBlank()) user.setName(name.trim());
             userRepository.save(user);
 
             response.put("status", "success");
-            response.put("userId", user.getUserId());
             response.put("name", user.getName());
-            response.put("channelPictureUrl", user.getChannelPictureUrl());
-
             return ResponseEntity.ok(response);
         } catch (Exception e) {
-            response.put("status", "failed");
-            response.put("message", "Update failed");
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Update failed");
         }
     }
 
@@ -190,15 +201,10 @@ public class AuthService {
         return userRepository.findById(userId)
                 .map(user -> {
                     response.put("status", "success");
-                    response.put("userId", user.getUserId());
                     response.put("name", user.getName());
                     response.put("channelPictureUrl", user.getChannelPictureUrl());
                     return ResponseEntity.ok(response);
                 })
-                .orElseGet(() -> {
-                    response.put("status", "failed");
-                    response.put("message", "User not found");
-                    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-                });
+                .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 }

@@ -86,11 +86,23 @@ public class WatchService {
             session = existingSession.get();
             session.setLastUpdatedAt(LocalDateTime.now());
         } else {
+            WatchVideoResponseDto video = videoClient.getWatchData(videoId);
+            String visibility = video.getVisibility();
+            if (visibility.equals("PRIVATE")) {
+                if (token == null) {
+                    throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "This video is private. Sign in to watch.");
+                }
+                if (!user.getUserId().equals(video.getUserId())) {
+                    throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not authorized to watch this video.");
+                }
+            }
+
             session = new WatchSession();
             session.setSessionId(UUID.randomUUID().toString());
             session.setUserId(user.getUserId());
             session.setVideoId(videoId);
             session.setLastWatchedSecond(0L);
+            session.setVideoDuration(video.getVideoDuration());
             session.setStatus(WatchSession.Status.IN_PROGRESS);
             session.setStartedAt(LocalDateTime.now());
             session.setLastUpdatedAt(LocalDateTime.now());
@@ -150,7 +162,7 @@ public class WatchService {
         // Safety check
         if (session.getVideoDuration() != null) {
             long watched = session.getLastWatchedSecond();
-            long duration = session.getVideoDuration();
+            Double duration = session.getVideoDuration();
 
             if (watched < duration * 0.9) {
                 return; // reject premature completion
@@ -176,7 +188,7 @@ public class WatchService {
         if (session.getViewCounted()) return;
 
         long watched = session.getWatchedSeconds();
-        Long duration = session.getVideoDuration();
+        Double duration = session.getVideoDuration();
 
         if (duration == null) {
             if (watched >= 30) {
@@ -230,6 +242,9 @@ public class WatchService {
 
                             // Video display fields
                             v.getThumbnailUrl(),
+                            v.getViewCount(),
+                            v.getVideoDuration(),
+                            v.getUploadedAt(),
                             v.getUserId(),
                             v.getChannelName(),
                             v.getChannelPictureUrl()
@@ -277,7 +292,6 @@ public class WatchService {
 
                     dto.setLastWatchedSecond(session.getLastWatchedSecond());
                     dto.setVideoDuration(session.getVideoDuration());
-
                     dto.setUserId(v.getUserId());
                     dto.setChannelName(v.getChannelName());
                     dto.setChannelPictureUrl(

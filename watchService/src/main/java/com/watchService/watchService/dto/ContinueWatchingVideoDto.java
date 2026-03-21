@@ -14,10 +14,10 @@ public class ContinueWatchingVideoDto {
     private String channelName;
     private String channelPictureUrl;
     private Long viewCount;
+    private Double videoDuration;
     private LocalDateTime uploadedAt;
 
     // WATCH-SPECIFIC
     private Long lastWatchedSecond;
-    private Long videoDuration;
     private double progressPercent;
 }

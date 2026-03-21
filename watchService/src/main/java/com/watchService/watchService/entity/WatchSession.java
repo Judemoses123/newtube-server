@@ -43,7 +43,7 @@ public class WatchSession {
     private Long watchedSeconds = 0L;
 
     @Column
-    private Long videoDuration;
+    private Double videoDuration;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
