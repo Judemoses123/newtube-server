@@ -115,8 +115,8 @@ services:
     logging: *default-logging
 
   gateway-service:
-    #    image: judemoses123/gateway-service:latest
-    image: judemoses123/gateway-service:latest
+    build: ./gatewayMicroservice
+#  image: judemoses123/gateway-service:latest
     container_name: gateway-service
     restart: always
     env_file: [ .env.dev ]
@@ -132,7 +132,8 @@ services:
     logging: *default-logging
 
   user-service:
-    image: judemoses123/user-service:latest
+    build: ./userMicroservice
+#   image: judemoses123/user-service:latest
     container_name: user-service
     restart: always
     env_file: [ .env.dev ]
@@ -220,8 +221,8 @@ services:
     logging: *default-logging
 
   watch-service:
-#    build: ./watchService
-    image: judemoses123/watch-service:latest
+    build: ./watchService
+#    image: judemoses123/watch-service:latest
     container_name: watch-service
     restart: always
     env_file: [ .env.dev ]
@@ -237,8 +238,8 @@ services:
     logging: *default-logging
 
   recommendation-service:
-#    build: ./recommendationService
-    image: judemoses123/recommendation-service:latest
+    build: ./recommendationService
+#   image: judemoses123/recommendation-service:latest
     container_name: recommendation-service
     restart: always
     env_file: [ .env.dev ]
