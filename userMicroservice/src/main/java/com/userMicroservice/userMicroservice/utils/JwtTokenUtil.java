@@ -7,6 +7,8 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -16,6 +18,9 @@ import java.util.Map;
 
 @Component
 public class JwtTokenUtil {
+
+    private static final Logger log = LoggerFactory.getLogger(JwtTokenUtil.class);
+
     private final UserRepository userRepository;
 
     public JwtTokenUtil(UserRepository userRepository) {
@@ -46,13 +51,8 @@ public class JwtTokenUtil {
                 .parseClaimsJws(token)
                 .getBody();
 
-        System.out.println("BODY");
-        System.out.println(body);
-
         Long userId = ((Number) body.get("userId")).longValue();
-
-        System.out.println("USER");
-        System.out.println(userId);
+        log.debug("Resolved userId from JWT");
 
         return userRepository.findById(userId).orElseThrow(
                 () -> new RuntimeException("User not Found")

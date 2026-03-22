@@ -31,5 +31,7 @@ public class WatchSessionDto {
     private String channelName;
     private String channelPictureUrl;
 
+    /** Denormalized for history UI (matches frontend VideoCard `videoTitle`). */
+    private String videoTitle;
 
 }

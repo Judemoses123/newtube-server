@@ -25,6 +25,7 @@ public class WatchController {
 
     @PostMapping("/{videoId}/view")
     public void addView(@PathVariable Long videoId) {
+        watchService.recordView(videoId);
     }
 
     @PostMapping("/{videoId}/resume")

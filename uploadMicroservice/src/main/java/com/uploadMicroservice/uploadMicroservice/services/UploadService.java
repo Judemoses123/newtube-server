@@ -13,7 +13,6 @@ import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.scheduling.annotation.Scheduled;
 import feign.FeignException;
-import feign.FeignException;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.*;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
@@ -143,7 +142,22 @@ public class UploadService {
     }
 
     @Retryable(value = {S3Exception.class}, maxAttempts = 5, backoff = @Backoff(delay = 1000, multiplier = 2))
-    public VideoDto completeUpload(CompleteUploadRequest request) throws RuntimeException {
+    public VideoDto completeUpload(CompleteUploadRequest request, String token) throws RuntimeException {
+        if (token == null || token.isBlank()) {
+            throw new IllegalArgumentException("Authentication required to complete upload");
+        }
+        UserDto user = userClient.getCurrentUser(token);
+
+        UploadSession ownedSession = uploadSessionRepository.findByUploadId(request.getUploadId())
+                .orElseThrow(() -> new IllegalArgumentException("Upload session not found"));
+        if (!ownedSession.getUserId().equals(user.getUserId())) {
+            throw new SecurityException("This upload session does not belong to the signed-in user");
+        }
+        String expectedKey = String.format("videos/%d/raw/input.mp4", ownedSession.getVideoId());
+        if (request.getKey() == null || !expectedKey.equals(request.getKey())) {
+            throw new IllegalArgumentException("Object key does not match this upload session");
+        }
+
         CompleteMultipartUploadResponse response = null;
         try {
             // 1. Convert parts into S3 CompletedPart objects

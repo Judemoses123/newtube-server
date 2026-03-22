@@ -34,6 +34,9 @@ public class EncoderService {
 
     private static final Logger log = LoggerFactory.getLogger(EncoderService.class);
 
+    private final ObjectMapper objectMapper;
+    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final S3Client s3Client;
     private final VideoClient videoClient;
     private final String bucketName;
 

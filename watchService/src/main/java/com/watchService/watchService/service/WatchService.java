@@ -30,6 +30,10 @@ public class WatchService {
         this.userClient = userClient;
     }
 
+    public void recordView(Long videoId) {
+        videoClient.incrementViewCount(videoId);
+    }
+
     public WatchVideoResponseDto getVideoForWatch(Long videoId, String token) {
 
         WatchVideoResponseDto video = videoClient.getWatchData(videoId);
@@ -64,13 +68,15 @@ public class WatchService {
 
     public WatchSessionDto resumeWatch(Long videoId, String token) {
 
-        System.out.println("TOKEN");
-        System.out.println(token);
+        if (token == null || token.isBlank()) {
+            WatchSessionDto guest = new WatchSessionDto();
+            guest.setVideoId(videoId);
+            guest.setLastWatchedSecond(0L);
+            guest.setSessionId(null);
+            return guest;
+        }
 
         UserDto user = userClient.getCurrentUser(token);
-
-        System.out.println("USER");
-        System.out.println(user);
 
         Optional<WatchSession> existingSession =
                 watchSessionRepository
@@ -247,7 +253,8 @@ public class WatchService {
                             v.getUploadedAt(),
                             v.getUserId(),
                             v.getChannelName(),
-                            v.getChannelPictureUrl()
+                            v.getChannelPictureUrl(),
+                            v.getTitle()
                     );
                 })
                 .filter(Objects::nonNull)

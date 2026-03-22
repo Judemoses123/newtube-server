@@ -302,38 +302,57 @@ public class VideoController {
     @PostMapping("/resolution/save")
     public ResponseEntity<VideoResolution> saveVideoResolution(@RequestBody VideoResolutionDto dto) {
 
-        // 1) Fetch or Create the DB entity
         VideoResolution vr = videoResolutionRepository.findByVideoIdAndResolution(dto.getVideoId(), dto.getResolution()).orElseGet(() -> {
             VideoResolution newVr = new VideoResolution();
             newVr.setVideoId(dto.getVideoId());
             newVr.setResolution(dto.getResolution());
+            newVr.setStatus(VideoResolution.Status.PENDING);
             newVr.setCreatedAt(LocalDateTime.now());
+            newVr.setUpdatedAt(LocalDateTime.now());
             return newVr;
         });
 
-        // 2) Update fields
+        VideoResolution.Status previousStatus = vr.getStatus();
+
         if (dto.getOutputUrl() != null) {
             vr.setOutputUrl(dto.getOutputUrl());
             vr.setStatus(VideoResolution.Status.DONE);
         } else if ("FAILED".equals(dto.getStatus())) {
             vr.setStatus(VideoResolution.Status.FAILED);
         }
-        
+
+        if (vr.getStatus() == null) {
+            vr.setStatus(VideoResolution.Status.PENDING);
+        }
+
         vr.setUpdatedAt(LocalDateTime.now());
+
+        boolean wasNonTerminal = previousStatus == null
+                || previousStatus == VideoResolution.Status.PENDING
+                || previousStatus == VideoResolution.Status.PROCESSING;
+        boolean nowTerminal = vr.getStatus() == VideoResolution.Status.DONE
+                || vr.getStatus() == VideoResolution.Status.FAILED;
+        boolean shouldBumpProcessedCount = wasNonTerminal && nowTerminal;
+
         videoResolutionRepository.saveAndFlush(vr);
 
-        // 3) Atomic check for video completion
         Video video = videoRepository.findById(dto.getVideoId()).orElseThrow(() -> new RuntimeException("Video not found"));
-        
-        int currentCount = video.getProcessedResolutionCount() != null ? video.getProcessedResolutionCount() : 0;
-        int nextCount = currentCount + 1;
-        video.setProcessedResolutionCount(nextCount);
-        videoRepository.save(video);
 
-        log.info("Processed resolution {}/{} for video {}", nextCount, video.getTargetResolutionCount(), video.getId());
+        int nextCount;
+        if (shouldBumpProcessedCount) {
+            int currentCount = video.getProcessedResolutionCount() != null ? video.getProcessedResolutionCount() : 0;
+            nextCount = currentCount + 1;
+            video.setProcessedResolutionCount(nextCount);
+            videoRepository.save(video);
+            log.info("Processed resolution {}/{} for video {}", nextCount, video.getTargetResolutionCount(), video.getId());
+        } else {
+            nextCount = video.getProcessedResolutionCount() != null ? video.getProcessedResolutionCount() : 0;
+            log.debug("Resolution save for video {} ({}p): no pipeline count bump (idempotent or still non-terminal), count={}",
+                    dto.getVideoId(), dto.getResolution(), nextCount);
+        }
 
         // Finalize if all processed AND at least one successfully uploaded
-        if (video.getTargetResolutionCount() > 0 && nextCount >= video.getTargetResolutionCount()) {
+        if (shouldBumpProcessedCount && video.getTargetResolutionCount() > 0 && nextCount >= video.getTargetResolutionCount()) {
             
             // Check if ANY resolutions succeeded
             boolean anySucceeded = videoResolutionRepository.existsByVideoIdAndStatus(video.getId(), VideoResolution.Status.DONE);

@@ -29,7 +29,9 @@ public class AuthenticationFilter implements GatewayFilter {
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
 
-        final List<String> apiEndpoints = List.of("/api/auth/register", "/api/auth/login", "/eureka");
+        // Whitelist only applies to routes that use this filter (currently /api/upload/**).
+        // Note: user-service uses /signup, not /register — kept for backwards compatibility if routes change.
+        final List<String> apiEndpoints = List.of("/api/auth/register", "/api/auth/signup", "/api/auth/login", "/eureka");
 
         Predicate<ServerHttpRequest> isApiSecured = r -> apiEndpoints.stream()
                 .noneMatch(uri -> r.getURI().getPath().contains(uri));

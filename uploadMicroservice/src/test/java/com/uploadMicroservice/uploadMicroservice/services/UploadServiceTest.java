@@ -112,11 +112,13 @@ public class UploadServiceTest {
 
         UploadSession mockSession = new UploadSession();
         mockSession.setVideoId(100L);
+        mockSession.setUserId(1L);
         when(uploadSessionRepository.findByUploadId("mock-upload-id")).thenReturn(Optional.of(mockSession));
+        when(userClient.getCurrentUser("mock-token")).thenReturn(mockUser);
 
         when(videoClient.completeVideo(eq(100L), anyString())).thenReturn(mockVideo);
 
-        VideoDto result = uploadService.completeUpload(req);
+        VideoDto result = uploadService.completeUpload(req, "mock-token");
 
         assertEquals(100L, result.getId());
         assertEquals("COMPLETED", mockSession.getStatus());

@@ -17,9 +17,25 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.locks.ReentrantLock;
 import feign.FeignException;
 import java.util.stream.Stream;
+
+@Service
+public class SplitterService {
+
+    private static final Logger log = LoggerFactory.getLogger(SplitterService.class);
+
+    private final S3Client s3Client;
+    private final VideoClient videoClient;
+    private final String bucketName;
+
+    public SplitterService(S3Client s3Client,
+                           VideoClient videoClient,
+                           @org.springframework.beans.factory.annotation.Value("${AWS_S3_BUCKET:newtube-videos}") String bucketName) {
+        this.s3Client = s3Client;
+        this.videoClient = videoClient;
+        this.bucketName = bucketName;
+    }
 
     private void safeUpdateProgress(Long videoId, int percentage) {
         try {
@@ -27,22 +43,6 @@ import java.util.stream.Stream;
         } catch (Exception e) {
             log.warn("Failed to set {}% progress for video {}: {}", percentage, videoId, e.getMessage());
         }
-    }
-
-@Service
-public class SplitterService {
-
-    private static final Logger log = LoggerFactory.getLogger(SplitterService.class);
-
-    private final VideoClient videoClient;
-    private final String bucketName;
-
-    public SplitterService(S3Client s3Client, 
-                           VideoClient videoClient,
-                           @org.springframework.beans.factory.annotation.Value("${AWS_S3_BUCKET:newtube-videos}") String bucketName) {
-        this.s3Client = s3Client;
-        this.videoClient = videoClient;
-        this.bucketName = bucketName;
     }
 
     /* ---------------------------------------------------
@@ -186,11 +186,6 @@ public class SplitterService {
             updateDto.setVideoId(videoId);
             updateDto.setResolution(resolution);
             updateDto.setOutputUrl(String.format("videos/%d/hls/%dp/master.m3u8", videoId, resolution));
-
-            videoClient.saveVideoResolution(updateDto);
-
-            log.info("{}p HLS completed", resolution);
-            safeUpdateProgress(videoId, 90);
 
             videoClient.saveVideoResolution(updateDto);
 

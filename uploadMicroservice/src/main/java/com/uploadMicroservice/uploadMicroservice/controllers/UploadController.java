@@ -33,11 +33,14 @@ public class UploadController {
     }
 
     @PostMapping("/complete")
-    public ResponseEntity<?> completeUpload(@RequestBody CompleteUploadRequest request) {
+    public ResponseEntity<?> completeUpload(
+            @RequestBody CompleteUploadRequest request,
+            @CookieValue("token") String token
+    ) {
         try {
             log.info("Complete upload request received: uploadId={}, key={}", request.getUploadId(), request.getKey());
 
-            VideoDto video = uploadService.completeUpload(request);
+            VideoDto video = uploadService.completeUpload(request, token);
 
             if (video == null) {
                 return ResponseEntity
@@ -50,6 +53,11 @@ public class UploadController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity
                     .badRequest()
+                    .body(Map.of("error", e.getMessage()));
+
+        } catch (SecurityException e) {
+            return ResponseEntity
+                    .status(HttpStatus.FORBIDDEN)
                     .body(Map.of("error", e.getMessage()));
 
         } catch (Exception e) {
